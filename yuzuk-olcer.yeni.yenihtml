@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Stella Sola · Yüzük Ölçüsü Bul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0B0B0C; --silver:#C9CBCE; --cream:#FDFBF7; --red:#A32D2D;
+    --muted:#6b6b6e; --line:#e7e3da;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--cream);color:var(--black);font-family:Inter,system-ui,-apple-system,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+  /* Ölçüm ekranlarında sayfa kilitli: kaymaz, yakınlaşmaz */
+  body.locked,html.locked{overflow:hidden;height:100%;touch-action:none}
+  body.locked .wrap{height:100vh;height:100dvh;min-height:0}
+  .wrap{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+    padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+  .brand{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.32em;font-size:13px;text-align:center;text-transform:uppercase}
+  .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}
+  .steps i{width:22px;height:2px;background:var(--line);border-radius:2px}
+  .steps i.on{background:var(--black)}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;text-align:center}
+  h1 em{font-style:italic}
+  p.lead{color:var(--muted);font-size:14px;line-height:1.5;text-align:center;margin:10px auto 0;max-width:350px}
+  .screen{display:none;flex:1;flex-direction:column;min-height:0}
+  .screen.active{display:flex}
+  /* Sahne: içindeki şekil büyüdükçe sayfa düzeni değişmez */
+  .stage{flex:1;min-height:0;position:relative;margin:10px 0 26px;pointer-events:none}
+  .circle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;
+    border:1px solid var(--black);background:rgba(201,203,206,.25)}
+  .circle::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--red)}
+  /* Ölçüm: daire alttaki çizgiye sabit, yukarı doğru büyür */
+  .baseline{position:absolute;left:0;right:0;bottom:30px;border-top:2px solid var(--red)}
+  .baseline span{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--red)}
+  .vguide{position:absolute;left:50%;top:0;bottom:30px;border-left:1px dashed var(--silver)}
+  .circle.anchored{top:auto;bottom:30px;transform:translateX(-50%);background:rgba(201,203,206,.18)}
+  .circle.anchored::after{display:none}
+  .step-btn.big{width:auto;flex:1;max-width:170px;font-size:14px;letter-spacing:.06em}
+  .card-guide{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:1px solid var(--black);
+    border-bottom:3px solid var(--black);border-radius:10px;background:rgba(201,203,206,.25);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center;padding:0 8px}
+  .readout{text-align:center}
+  .size{font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;line-height:1;font-weight:500}
+  .size small{font-size:12px;display:block;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-family:Inter,sans-serif;margin-bottom:4px}
+  .meta{font-size:13px;color:var(--muted);margin-top:4px}
+  .zoomwarn{display:none;background:var(--red);color:#fff;font-size:13px;line-height:1.4;padding:10px 12px;text-align:center;margin-bottom:8px;border-radius:2px}
+  .control{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}
+  .step-btn{width:64px;height:56px;border-radius:28px;border:1px solid var(--black);background:transparent;font-size:28px;line-height:1;
+    color:var(--black);flex:none;cursor:pointer;touch-action:none;font-family:Inter,sans-serif}
+  .step-btn.fine{width:52px;height:44px;font-size:18px;border-color:var(--silver);color:var(--muted)}
+  .step-btn.pressed{background:var(--black);color:var(--cream)}
+  .control .lbl{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;width:64px;text-align:center}
+  .btn{display:block;width:100%;padding:15px;border:none;border-radius:2px;background:var(--black);color:var(--cream);
+    font-size:13px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;font-family:Inter,sans-serif}
+  .btn.ghost{background:transparent;color:var(--black);border:1px solid var(--black);margin-top:10px}
+  a.btn{text-align:center;text-decoration:none}
+  .btn.wa{background:#1f7a4d;margin-bottom:10px}
+  .link{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;margin-top:10px;cursor:pointer;align-self:center}
+  .tabs{display:flex;border:1px solid var(--black);margin:12px 0 0}
+  .tabs button{flex:1;padding:10px;background:transparent;border:none;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--black)}
+  .tabs button.on{background:var(--black);color:var(--cream)}
+  .howto{list-style:none;margin:18px 0;counter-reset:s}
+  .howto li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+  .howto li::before{content:counter(s);font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;line-height:1;min-width:18px}
+  .result-box{border:1px solid var(--black);padding:26px 20px;text-align:center;margin:18px 0}
+  .result-box .size{font-size:96px}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.5;text-align:center;margin-top:4px}
+  .spacer{flex:1}
+  .devname{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;text-align:center;margin:6px 0 4px}
+  .check{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 10px}
+  .circle.coin-check{position:relative;left:auto;top:auto;transform:none}
+  .circle.coin-check::after{display:none}
+  .card-check{border:1px solid var(--black);border-radius:3mm;background:rgba(201,203,206,.25)}
+  .choices{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px}
+  .choices button{padding:14px;border:1px solid var(--black);background:transparent;font-size:15px;cursor:pointer;color:var(--black);font-family:Inter,sans-serif}
+  .picker{width:100%;padding:14px 12px;font-size:16px;border:1px solid var(--black);background:#fff;color:var(--black);margin-top:16px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Stella Sola</div>
+  <div class="steps"><i id="d1" class="on"></i><i id="d2"></i><i id="d3"></i></div>
+  <div class="zoomwarn" id="zoomWarn">Ekran yakınlaştırılmış, ölçüm yanlış çıkar. İki parmakla uzaklaştırıp normal boyuta getir.</div>
+
+  <!-- 1: Giriş -->
+  <section class="screen active" id="s-intro">
+    <h1>Yüzük ölçünü<br><em>ekrandan</em> bul</h1>
+    <p class="lead">Ölçü aleti gerekmez. Parmağına tam olan bir yüzüğü telefon ekranına koy, ölçün saniyeler içinde çıksın. Sürpriz hediye için onun yüzüğünü de kullanabilirsin.</p>
+    <ul class="howto">
+      <li>Telefonunu tanıyoruz, ekranının gerçek boyutunu biliyoruz.</li>
+      <li>Parmağa tam olan bir yüzüğü ekrandaki kırmızı çizgiye daya.</li>
+      <li>Daireyi numara numara büyüt, yüzüğün <b>iç kenarına</b> oturduğu numara senin ölçün.</li>
+    </ul>
+    <div class="spacer"></div>
+    <button class="btn" onclick="startFlow()">Başla</button>
+  </section>
+
+  <!-- 2a: Telefon tanıma -->
+  <section class="screen" id="s-device">
+    <h1>Telefonun</h1>
+    <div id="devFound" style="display:none">
+      <p class="lead">Telefonun tanındı:</p>
+      <div class="devname" id="devName"></div>
+      <p class="note" style="margin-top:14px">İstersen kontrol et:</p>
+      <div class="tabs" style="margin-top:8px">
+        <button id="ckCard" class="on" onclick="setCheck('card')">Banka kartı</button>
+        <button id="ckCoin" onclick="setCheck('coin')">1 TL</button>
+      </div>
+      <div class="check">
+        <div class="card-check" id="cardCheck"></div>
+        <div class="circle coin-check" id="coinCheck" style="display:none"></div>
+        <p class="note" id="checkText">Banka kartını bu çerçevenin üstüne dik koy, tam oturmalı.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="go('measure')">Doğru, ölçüme geç</button>
+      <button class="link" onclick="showPicker()">Telefonum bu değil</button>
+    </div>
+    <div id="devChoose" style="display:none">
+      <p class="lead" id="chooseText">Telefonunun modelini seç. Ekran boyutunu buna göre ayarlayacağız.</p>
+      <div class="choices" id="choiceBtns"></div>
+      <select class="picker" id="devSelect"></select>
+      <div class="spacer"></div>
+      <button class="btn" id="pickBtn" onclick="pickSelected()">Devam</button>
+      <button class="link" onclick="go('calib')">Telefonum listede yok, banka kartıyla ayarla</button>
+    </div>
+  </section>
+
+  <!-- 2: Kalibrasyon -->
+  <section class="screen" id="s-calib">
+    <h1>Ekranını <em>tanıt</em></h1>
+    <div class="tabs">
+      <button id="tCard" class="on" onclick="setRef('card')">Banka kartı</button>
+      <button id="tCoin" onclick="setRef('coin')">1 TL</button>
+    </div>
+    <p class="lead" id="calibText"></p>
+    <div class="stage" id="calibStage">
+      <div class="circle" id="coinCircle" style="display:none"></div>
+      <div class="card-guide" id="cardGuide">Kartını buraya<br>dik koy</div>
+    </div>
+    <div class="control">
+      <button class="step-btn" data-target="cal" data-dir="-1">−</button>
+      <button class="step-btn fine" data-target="cal" data-dir="-0.5">‹</button>
+      <button class="step-btn fine" data-target="cal" data-dir="0.5">›</button>
+      <button class="step-btn" data-target="cal" data-dir="1">+</button>
+    </div>
+    <button class="btn" onclick="saveCal()">Tamam, ölçüme geç</button>
+  </section>
+
+  <!-- 3: Ölçüm -->
+  <section class="screen" id="s-measure">
+    <div class="readout">
+      <div class="size"><small>Yüzük ölçün</small><span id="sizeNum">14</span></div>
+      <div class="meta">İç çap <span id="diaMm">17.2</span> mm</div>
+    </div>
+    <div class="stage" id="ringStage">
+      <div class="vguide"></div>
+      <div class="baseline"><span>Yüzüğün iç kenarını bu çizgiye daya</span></div>
+      <div class="circle anchored" id="ringCircle"></div>
+    </div>
+    <p class="note" style="margin-bottom:8px">Daireyi değiştir. Dairenin üst kenarı yüzüğün <b>iç</b> üst kenarına tam değdiğinde o numara senin ölçün.</p>
+    <div class="control">
+      <button class="step-btn big" data-target="ring" data-dir="-1">‹ Küçült</button>
+      <button class="step-btn big" data-target="ring" data-dir="1">Büyüt ›</button>
+    </div>
+    <button class="btn" onclick="showResult()">Ölçümü tamamla</button>
+    <button class="link" onclick="go('device')">Telefon modelini değiştir</button>
+  </section>
+
+  <!-- 4: Sonuç -->
+  <section class="screen" id="s-result">
+    <h1>Senin ölçün</h1>
+    <div class="result-box">
+      <div class="size" id="resSize">14</div>
+      <div class="meta" id="resMeta"></div>
+    </div>
+    <p class="note" id="resNote"></p>
+    <div class="spacer"></div>
+    <a class="btn wa" id="waBtn" target="_blank" rel="noopener" style="display:none">WhatsApp'tan bize yaz</a>
+    <a class="btn" id="shopBtn" href="https://stellasola.com/yuzukler" target="_top">Yüzüğünü seç</a>
+    <button class="btn ghost" onclick="go('measure')">Yeniden ölç</button>
+  </section>
+</div>
+
+<script>
+{
+  // Referans ölçüler (mm)
+  var COIN_MM = 26.15;    // 1 Türk Lirası çapı (Darphane: 26,15 mm)
+  var CARD_MM = 85.60;    // Banka kartı uzun kenarı (ISO/IEC 7810 ID-1: 85,60 x 53,98 mm)
+  var CARD_W_MM = 53.98;  // Banka kartı kısa kenarı
+  var MAX_SIZE = 20, MIN_SIZE = 9;
+  var WA_NUMBER = '905521183012';
+
+  var pxPerMm = 3.78, refType = 'card', ringSize = 14;
+  // Türkiye ölçüsü: iç çevre (mm) = numara + 40  →  iç çap = (numara + 40) / π
+  function diaOf(size){ return (size + 40) / Math.PI; }
+  var STEP_CAL = 0.01;   // kalibrasyon adımı (px/mm)
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ================= TELEFON EKRAN VERİLERİ =================
+  // Ekranın fiziksel genişliği (mm) bilinirse: px/mm = ekran genişliği (CSS px) / fiziksel genişlik (mm)
+  // iPhone: genişlik = gerçek piksel / ppi × 25,4   (kaynak: iosref.com/res)
+  function wFromPpi(px, ppi){ return px / ppi * 25.4; }
+  // Android: köşegen (inç, tam dikdörtgen) ve çözünürlükten genişlik
+  function wFromDiag(diag, w, h){ return diag * 25.4 * w / Math.sqrt(w*w + h*h); }
+
+  // Anahtar: "kısaKenar x uzunKenar @ DPR" (Safari'nin bildirdiği CSS boyutları)
+  var IPHONES = {
+    '320x568@2': [['iPhone SE (1. nesil) / 5s', wFromPpi(640,326)]],
+    '375x667@2': [['iPhone SE (2./3. nesil) / 8 / 7 / 6s', wFromPpi(750,326)]],
+    '414x736@3': [['iPhone 8 Plus / 7 Plus / 6s Plus', wFromPpi(1080,401)]],
+    '375x812@3': [['iPhone 13 mini / 12 mini', wFromPpi(1080,476)], ['iPhone 11 Pro / XS / X', wFromPpi(1125,458)]],
+    '414x896@2': [['iPhone 11 / XR', wFromPpi(828,326)]],
+    '414x896@3': [['iPhone 11 Pro Max / XS Max', wFromPpi(1242,458)]],
+    '390x844@3': [['iPhone 17e / 16e / 14 / 13 / 12', wFromPpi(1170,460)]],
+    '428x926@3': [['iPhone 14 Plus / 13 Pro Max / 12 Pro Max', wFromPpi(1284,458)]],
+    '393x852@3': [['iPhone 16 / 15 / 15 Pro / 14 Pro', wFromPpi(1179,460)]],
+    '430x932@3': [['iPhone 16 Plus / 15 Plus / 15 Pro Max / 14 Pro Max', wFromPpi(1290,460)]],
+    '402x874@3': [['iPhone 17 / 17 Pro / 16 Pro', wFromPpi(1206,460)]],
+    '420x912@3': [['iPhone Air', wFromPpi(1260,460)]],
+    '440x956@3': [['iPhone 17 Pro Max / 16 Pro Max', wFromPpi(1320,460)]]
+  };
+
+  // Android listesi: [ad, köşegen, gen px, yük px, Samsung model kodları]
+  var ANDROID = [
+    ['Samsung', [
+      ['Galaxy A07', 6.7, 720, 1600, ['SM-A075']],
+      ['Galaxy A06', 6.7, 720, 1600, ['SM-A065']],
+      ['Galaxy A05', 6.7, 720, 1600, ['SM-A055']],
+      ['Galaxy A05s', 6.7, 1080, 2400, ['SM-A057']],
+      ['Galaxy A14', 6.6, 1080, 2408, ['SM-A145','SM-A146']],
+      ['Galaxy A15', 6.5, 1080, 2340, ['SM-A155','SM-A156']],
+      ['Galaxy A16', 6.7, 1080, 2340, ['SM-A165','SM-A166']],
+      ['Galaxy A17', 6.7, 1080, 2340, ['SM-A175','SM-A176']],
+      ['Galaxy A24', 6.5, 1080, 2340, ['SM-A245']],
+      ['Galaxy A25', 6.5, 1080, 2340, ['SM-A256']],
+      ['Galaxy A26', 6.7, 1080, 2340, ['SM-A266']],
+      ['Galaxy A34', 6.6, 1080, 2340, ['SM-A346']],
+      ['Galaxy A35', 6.6, 1080, 2340, ['SM-A356']],
+      ['Galaxy A36', 6.7, 1080, 2340, ['SM-A366']],
+      ['Galaxy A54', 6.4, 1080, 2340, ['SM-A546']],
+      ['Galaxy A55', 6.6, 1080, 2340, ['SM-A556']],
+      ['Galaxy A56', 6.7, 1080, 2340, ['SM-A566']],
+      ['Galaxy S23', 6.1, 1080, 2340, ['SM-S911']],
+      ['Galaxy S23 FE', 6.4, 1080, 2340, ['SM-S711']],
+      ['Galaxy S23 Ultra', 6.8, 1440, 3088, ['SM-S918']],
+      ['Galaxy S24', 6.2, 1080, 2340, ['SM-S921']],
+      ['Galaxy S24 FE', 6.7, 1080, 2340, ['SM-S721']],
+      ['Galaxy S24+', 6.7, 1440, 3120, ['SM-S926']],
+      ['Galaxy S24 Ultra', 6.8, 1440, 3120, ['SM-S928']],
+      ['Galaxy S25', 6.2, 1080, 2340, ['SM-S931']],
+      ['Galaxy S25 FE', 6.7, 1080, 2340, ['SM-S731']],
+      ['Galaxy S25+', 6.7, 1440, 3120, ['SM-S936']],
+      ['Galaxy S25 Ultra', 6.9, 1440, 3120, ['SM-S938']],
+      ['Galaxy S26', 6.3, 1080, 2340, []],
+      ['Galaxy S26+', 6.7, 1440, 3120, []],
+      ['Galaxy S26 Ultra', 6.9, 1440, 3120, []]
+    ]],
+    ['Xiaomi / Redmi', [
+      ['Redmi A5', 6.88, 720, 1640, []],
+      ['Redmi 14C', 6.88, 720, 1640, []],
+      ['Redmi 15C', 6.9, 720, 1600, []],
+      ['Redmi Note 13', 6.67, 1080, 2400, []],
+      ['Redmi Note 14', 6.67, 1080, 2400, []],
+      ['Redmi Note 14 Pro 5G', 6.67, 1220, 2712, []],
+      ['Redmi Note 15', 6.77, 1080, 2392, []],
+      ['Redmi Note 15 Pro 5G', 6.83, 1280, 2772, []]
+    ]]
+  ];
+
+  var deviceName = '';
+  function screenShort(){ return Math.min(screen.width, screen.height); }
+  function useWidthMm(name, mm){
+    deviceName = name;
+    pxPerMm = screenShort() / mm;
+    try { localStorage.setItem('ss_pxPerMm', pxPerMm); localStorage.setItem('ss_device', name); } catch(e) {}
+  }
+  function isIOS(){ return /iPhone|iPod/.test(navigator.userAgent); }
+  function iphoneCandidates(){
+    var w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+    var key = w + 'x' + h + '@' + Math.round(window.devicePixelRatio || 1);
+    return IPHONES[key] || null;
+  }
+  function androidByCode(model){
+    if (!model) return null;
+    model = model.toUpperCase();
+    for (var b = 0; b < ANDROID.length; b++) {
+      var list = ANDROID[b][1];
+      for (var i = 0; i < list.length; i++) {
+        for (var k = 0; k < list[i][4].length; k++) {
+          if (model.indexOf(list[i][4][k]) === 0) return list[i];
+        }
+      }
+    }
+    return null;
+  }
+
+  function showFound(name){
+    $('devName').textContent = name;
+    var d = COIN_MM * pxPerMm;
+    $('coinCheck').style.width = d + 'px'; $('coinCheck').style.height = d + 'px';
+    $('cardCheck').style.width = (CARD_W_MM * pxPerMm) + 'px';
+    $('cardCheck').style.height = (CARD_MM * pxPerMm) + 'px';
+    $('cardCheck').style.borderRadius = (3.18 * pxPerMm) + 'px';
+    $('devFound').style.display = 'flex'; $('devFound').style.flexDirection = 'column'; $('devFound').style.flex = '1';
+    $('devChoose').style.display = 'none';
+    go('device');
+  }
+
+  // Listeden seçim ekranı. iphoneList verilirse sadece o iPhone'ları buton olarak gösterir
+  function showPicker(iphoneList){
+    $('devFound').style.display = 'none';
+    var c = $('devChoose');
+    c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.flex = '1';
+    var btns = $('choiceBtns'); btns.innerHTML = '';
+    var sel = $('devSelect');
+    if (iphoneList) {
+      $('chooseText').textContent = 'Bu ekran boyutunda iki iPhone modeli var. Hangisi seninki?';
+      iphoneList.forEach(function(it){
+        var b = document.createElement('button');
+        b.textContent = it[0];
+        b.onclick = function(){ useWidthMm(it[0], it[1]); showFound(it[0]); };
+        btns.appendChild(b);
+      });
+      sel.style.display = 'none'; $('pickBtn').style.display = 'none';
+    } else {
+      $('chooseText').textContent = 'Telefonunun modelini seç. Ekran boyutunu buna göre ayarlayacağız. (Ayarlar › Telefon hakkında bölümünde yazar.)';
+      sel.innerHTML = '<option value="">Model seç…</option>';
+      var groups = isIOS() ? [['iPhone', Object.keys(IPHONES).reduce(function(a,k){ return a.concat(IPHONES[k]); }, [])]] : ANDROID;
+      groups.forEach(function(g, gi){
+        var og = document.createElement('optgroup'); og.label = g[0];
+        g[1].forEach(function(it, ii){
+          var o = document.createElement('option');
+          o.value = gi + ':' + ii; o.textContent = it[0];
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+      sel.style.display = 'block'; $('pickBtn').style.display = 'block';
+      sel._groups = groups;
+    }
+    go('device');
+  }
+
+  function pickSelected(){
+    var sel = $('devSelect'), v = sel.value;
+    if (!v) { sel.focus(); return; }
+    var p = v.split(':'), it = sel._groups[+p[0]][1][+p[1]];
+    var mm = it.length > 2 ? wFromDiag(it[1], it[2], it[3]) : it[1];
+    useWidthMm(it[0], mm);
+    showFound(it[0]);
+  }
+
+  function setCheck(t){
+    $('ckCard').classList.toggle('on', t === 'card');
+    $('ckCoin').classList.toggle('on', t === 'coin');
+    $('cardCheck').style.display = t === 'card' ? 'block' : 'none';
+    $('coinCheck').style.display = t === 'coin' ? 'block' : 'none';
+    $('checkText').textContent = t === 'card'
+      ? 'Banka kartını bu çerçevenin üstüne dik koy, tam oturmalı.'
+      : '1 TL bu daireye tam oturmalı.';
+  }
+  window.setCheck = setCheck;
+
+  function startFlow(){
+    if (isIOS()) {
+      var c = iphoneCandidates();
+      if (c && c.length === 1) { useWidthMm(c[0][0], c[0][1]); showFound(c[0][0]); return; }
+      if (c && c.length > 1) { showPicker(c); return; }
+      showPicker(); return;
+    }
+    function finish(model){
+      if (!model) model = (navigator.userAgent.match(/;\s*(SM-[A-Z0-9]+)/) || [])[1];
+      var m = androidByCode(model);
+      if (m) { useWidthMm(m[0], wFromDiag(m[1], m[2], m[3])); showFound(m[0]); }
+      else showPicker();
+    }
+    var uad = navigator.userAgentData;
+    if (uad && uad.getHighEntropyValues) {
+      uad.getHighEntropyValues(['model']).then(function(v){ finish(v && v.model); }, function(){ finish(''); });
+    } else finish('');
+  }
+
+  // --- Dokunma / yakınlaştırma kilidi ---
+  var locked = false;
+  function setLocked(v){
+    locked = v;
+    document.body.classList.toggle('locked', v);
+    document.documentElement.classList.toggle('locked', v);
+  }
+  // Ölçüm ekranlarında kaydırmayı ve iki parmak yakınlaştırmayı engelle
+  document.addEventListener('touchmove', function(e){
+    if (locked || e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+  document.addEventListener('touchstart', function(e){
+    if (e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){
+    document.addEventListener(t, function(e){ e.preventDefault(); }, {passive:false});
+  });
+  // Çift dokunarak yakınlaştırmayı engelle
+  var lastTouch = 0;
+  document.addEventListener('touchend', function(e){
+    var now = Date.now();
+    if (now - lastTouch < 350 && !(e.target.closest && e.target.closest('button,a,select,option'))) e.preventDefault();
+    lastTouch = now;
+  }, {passive:false});
+  // Ekran yakınlaştırılmışsa uyar
+  function checkZoom(){
+    var vv = window.visualViewport;
+    var zoomed = vv && Math.abs(vv.scale - 1) > 0.02;
+    $('zoomWarn').style.display = zoomed ? 'block' : 'none';
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', checkZoom);
+
+  function go(name){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    $('s-' + name).classList.add('active');
+    var step = {intro:1, device:1, calib:1, measure:2, result:3}[name];
+    ['d1','d2','d3'].forEach(function(id,i){ $(id).classList.toggle('on', i < step); });
+    setLocked(name === 'calib' || name === 'measure');
+    window.scrollTo(0,0);
+    if (name === 'calib') drawCal();
+    if (name === 'measure') drawRing();
+    checkZoom();
+  }
+
+  function setRef(t){
+    refType = t;
+    $('tCoin').classList.toggle('on', t==='coin');
+    $('tCard').classList.toggle('on', t==='card');
+    $('coinCircle').style.display = t==='coin' ? 'block' : 'none';
+    $('cardGuide').style.display = t==='card' ? 'flex' : 'none';
+    $('calibText').textContent = t==='coin'
+      ? "1 TL'yi dairenin üstüne koy. Dairenin çizgisi paranın kenarıyla tam çakışana kadar ayarla."
+      : "Kartı ekrana dik koy, alt kenarını kalın çizgiye daya. Çerçevenin üst kenarı kartın üst kenarına gelene kadar ayarla.";
+    drawCal();
+  }
+
+  function drawCal(){
+    var d = COIN_MM * pxPerMm;
+    $('coinCircle').style.width = d + 'px'; $('coinCircle').style.height = d + 'px';
+    $('cardGuide').style.height = (CARD_MM * pxPerMm) + 'px';
+    $('cardGuide').style.width = (CARD_W_MM * pxPerMm) + 'px';
+  }
+
+  function saveCal(){
+    try { localStorage.setItem('ss_pxPerMm', pxPerMm); } catch(e) {}
+    go('measure');
+  }
+
+  function drawRing(){
+    var dmm = diaOf(ringSize), d = dmm * pxPerMm;
+    $('ringCircle').style.width = d + 'px'; $('ringCircle').style.height = d + 'px';
+    $('sizeNum').textContent = ringSize;
+    $('diaMm').textContent = dmm.toFixed(1);
+  }
+
+  function nudge(target, dir){
+    if (target === 'cal') { pxPerMm = Math.min(12, Math.max(2, pxPerMm + dir*STEP_CAL)); drawCal(); }
+    else { ringSize = Math.min(24, Math.max(5, ringSize + (dir > 0 ? 1 : -1))); drawRing(); }
+  }
+
+  // Basılı tutunca hızlanarak değişsin; yalnızca butona gerçekten basılınca çalışır
+  document.querySelectorAll('.step-btn').forEach(function(b){
+    var timer = null, count = 0;
+    var target = b.getAttribute('data-target'), dir = parseFloat(b.getAttribute('data-dir'));
+    function stop(){ clearTimeout(timer); timer = null; b.classList.remove('pressed'); }
+    function tick(){
+      count++;
+      var mult = Math.abs(dir) < 1 ? 1 : (count > 25 ? 5 : count > 10 ? 2 : 1);
+      nudge(target, dir * mult);
+      timer = setTimeout(tick, target === 'ring' ? (count === 1 ? 600 : 350) : (count === 1 ? 400 : 70));
+    }
+    b.addEventListener('pointerdown', function(e){
+      e.preventDefault(); stop(); count = 0; b.classList.add('pressed'); tick();
+      try { b.setPointerCapture(e.pointerId); } catch(_) {}
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){ b.addEventListener(t, stop); });
+    b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  });
+
+  function showResult(){
+    var s = ringSize;
+    var outOfRange = (s > MAX_SIZE || s < MIN_SIZE);
+    $('resSize').textContent = s;
+    $('resMeta').textContent = 'İç çap ' + diaOf(s).toFixed(1) + ' mm · Çevre ' + (s + 40) + ' mm';
+    var note;
+    if (outOfRange) note = 'Koleksiyonumuz ' + MIN_SIZE + ' ile ' + MAX_SIZE + ' numara arasında üretiliyor. Bu ölçü için bize WhatsApp\'tan yaz, birlikte en doğru çözümü bulalım.';
+    else note = 'Sipariş verirken bu numarayı seç. İki numara arasında kaldıysan rahat takmak için büyük olanı seç; emin değilsen bize yaz.';
+    $('resNote').textContent = note;
+    $('shopBtn').style.display = outOfRange ? 'none' : 'block';
+    var wa = $('waBtn');
+    if (outOfRange) {
+      wa.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('Ölçü numaram ' + s + ' çıktı, bana yardımcı olur musunuz?');
+      wa.style.display = 'block';
+    } else wa.style.display = 'none';
+    go('result');
+  }
+
+  window.go = go; window.setRef = setRef; window.saveCal = saveCal; window.showResult = showResult;
+  window.startFlow = startFlow; window.showPicker = function(){ showPicker(); }; window.pickSelected = pickSelected;
+  setRef('card'); drawRing();
+}
+</script>
+</body>
+</html>
