@@ -18,7 +18,7 @@
   body.locked,html.locked{overflow:hidden;height:100%;touch-action:none}
   body.locked .wrap{height:100vh;height:100dvh;min-height:0}
   .wrap{max-width:440px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
-    padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+    padding:max(16px,env(safe-area-inset-top)) 18px calc(env(safe-area-inset-bottom) + 22px)}
   .brand{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.32em;font-size:13px;text-align:center;text-transform:uppercase}
   .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}
   .steps i{width:22px;height:2px;background:var(--line);border-radius:2px}
@@ -85,6 +85,7 @@
   <div class="brand">Stella Sola</div>
   <div class="steps"><i id="d1" class="on"></i><i id="d2"></i><i id="d3"></i></div>
   <div class="zoomwarn" id="zoomWarn">Ekran yakınlaştırılmış, ölçüm yanlış çıkar. İki parmakla uzaklaştırıp normal boyuta getir.</div>
+  <div class="zoomwarn" id="rotWarn">Telefonunu dik tut. Yan çevrilmiş ekranda ölçüm yanlış çıkar.</div>
 
   <!-- 1: Giriş -->
   <section class="screen active" id="s-intro">
@@ -213,14 +214,17 @@
     '320x568@2': [['iPhone SE (1. nesil) / 5s', wFromPpi(640,326)]],
     '375x667@2': [['iPhone SE (2./3. nesil) / 8 / 7 / 6s', wFromPpi(750,326)]],
     '414x736@3': [['iPhone 8 Plus / 7 Plus / 6s Plus', wFromPpi(1080,401)]],
-    '375x812@3': [['iPhone 13 mini / 12 mini', wFromPpi(1080,476)], ['iPhone 11 Pro / XS / X', wFromPpi(1125,458)]],
+    '375x812@3': [['iPhone 13 mini / 12 mini', wFromPpi(1080,476)], ['iPhone 11 Pro / XS / X', wFromPpi(1125,458)],
+                  ['iPhone 17 Pro / 17 / 16 Pro (Ekran Büyütme açık)', wFromPpi(1206,460)]],
     '414x896@2': [['iPhone 11 / XR', wFromPpi(828,326)]],
     '414x896@3': [['iPhone 11 Pro Max / XS Max', wFromPpi(1242,458)]],
     '390x844@3': [['iPhone 17e / 16e / 14 / 13 / 12', wFromPpi(1170,460)]],
     '428x926@3': [['iPhone 14 Plus / 13 Pro Max / 12 Pro Max', wFromPpi(1284,458)]],
     '393x852@3': [['iPhone 16 / 15 / 15 Pro / 14 Pro', wFromPpi(1179,460)]],
     '430x932@3': [['iPhone 16 Plus / 15 Plus / 15 Pro Max / 14 Pro Max', wFromPpi(1290,460)]],
-    '402x874@3': [['iPhone 17 / 17 Pro / 16 Pro', wFromPpi(1206,460)]],
+    // Ayarlar › Ekran › Ekran Büyütme açıkken Pro Max'ler küçük modelin boyutunu bildirir, o yüzden ikisi de sorulur
+    '402x874@3': [['iPhone 17 / 17 Pro / 16 Pro', wFromPpi(1206,460)],
+                  ['iPhone 17 Pro Max / 16 Pro Max (Ekran Büyütme açık)', wFromPpi(1320,460)]],
     '420x912@3': [['iPhone Air', wFromPpi(1260,460)]],
     '440x956@3': [['iPhone 17 Pro Max / 16 Pro Max', wFromPpi(1320,460)]]
   };
@@ -272,12 +276,28 @@
     ]]
   ];
 
-  var deviceName = '';
+  var deviceName = '', deviceMm = 0, manualCal = false;
   function screenShort(){ return Math.min(screen.width, screen.height); }
+  function isPortrait(){ return window.innerHeight >= window.innerWidth; }
+  function inFrame(){ try { return window.self !== window.top; } catch(e) { return true; } }
+  // Ekranın bir uçtan bir uca kaç CSS pikseli olduğu.
+  // Safari'de sayfa yakınlaştırma (aA › %115 vb.) açıksa screen.width değişmez ama sayfadaki 1 px büyür;
+  // bu yüzden dik tutulmuş, iframe dışındaki sayfada gerçek sayfa genişliğini kullanırız.
+  function cssScreenWidth(){
+    var s = screenShort();
+    if (!inFrame() && isPortrait()) {
+      var w = document.documentElement.clientWidth || window.innerWidth;
+      if (w > s * 0.5 && w < s * 1.6) return w;
+    }
+    return s;
+  }
+  function recalc(){
+    if (deviceMm && !manualCal) pxPerMm = cssScreenWidth() / deviceMm;
+  }
   function useWidthMm(name, mm){
-    deviceName = name;
-    pxPerMm = screenShort() / mm;
-    try { localStorage.setItem('ss_pxPerMm', pxPerMm); localStorage.setItem('ss_device', name); } catch(e) {}
+    deviceName = name; deviceMm = mm; manualCal = false;
+    recalc();
+    try { localStorage.setItem('ss_device', name); } catch(e) {}
   }
   function isIOS(){ return /iPhone|iPod/.test(navigator.userAgent); }
   function iphoneCandidates(){
@@ -299,13 +319,16 @@
     return null;
   }
 
-  function showFound(name){
-    $('devName').textContent = name;
+  function sizeChecks(){
     var d = COIN_MM * pxPerMm;
     $('coinCheck').style.width = d + 'px'; $('coinCheck').style.height = d + 'px';
     $('cardCheck').style.width = (CARD_W_MM * pxPerMm) + 'px';
     $('cardCheck').style.height = (CARD_MM * pxPerMm) + 'px';
     $('cardCheck').style.borderRadius = (3.18 * pxPerMm) + 'px';
+  }
+  function showFound(name){
+    $('devName').textContent = name;
+    sizeChecks();
     $('devFound').style.display = 'flex'; $('devFound').style.flexDirection = 'column'; $('devFound').style.flex = '1';
     $('devChoose').style.display = 'none';
     go('device');
@@ -319,7 +342,7 @@
     var btns = $('choiceBtns'); btns.innerHTML = '';
     var sel = $('devSelect');
     if (iphoneList) {
-      $('chooseText').textContent = 'Bu ekran boyutunda iki iPhone modeli var. Hangisi seninki?';
+      $('chooseText').textContent = 'Bu ekran boyutu birden fazla iPhone modelinde var. Hangisi seninki?';
       iphoneList.forEach(function(it){
         var b = document.createElement('button');
         b.textContent = it[0];
@@ -330,7 +353,9 @@
     } else {
       $('chooseText').textContent = 'Telefonunun modelini seç. Ekran boyutunu buna göre ayarlayacağız. (Ayarlar › Telefon hakkında bölümünde yazar.)';
       sel.innerHTML = '<option value="">Model seç…</option>';
-      var groups = isIOS() ? [['iPhone', Object.keys(IPHONES).reduce(function(a,k){ return a.concat(IPHONES[k]); }, [])]] : ANDROID;
+      var groups = isIOS() ? [['iPhone', Object.keys(IPHONES).reduce(function(a,k){
+        return a.concat(IPHONES[k].filter(function(it){ return it[0].indexOf('Ekran Büyütme') < 0; }));
+      }, [])]] : ANDROID;
       groups.forEach(function(g, gi){
         var og = document.createElement('optgroup'); og.label = g[0];
         g[1].forEach(function(it, ii){
@@ -414,8 +439,21 @@
     var vv = window.visualViewport;
     var zoomed = vv && Math.abs(vv.scale - 1) > 0.02;
     $('zoomWarn').style.display = zoomed ? 'block' : 'none';
+    $('rotWarn').style.display = isPortrait() ? 'none' : 'block';
   }
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', checkZoom);
+  // Ekran döndürülür, Safari çubuğu açılıp kapanır ya da sayfa boyutu değişirse ölçüyü yeniden hesapla
+  var redrawTimer = null;
+  function onViewportChange(){
+    clearTimeout(redrawTimer);
+    redrawTimer = setTimeout(function(){
+      recalc(); checkZoom();
+      drawRing(); drawCal();
+      if ($('s-device').classList.contains('active') && deviceName) sizeChecks();
+    }, 120);
+  }
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', onViewportChange);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportChange);
 
   function go(name){
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
@@ -449,6 +487,7 @@
   }
 
   function saveCal(){
+    manualCal = true;
     try { localStorage.setItem('ss_pxPerMm', pxPerMm); } catch(e) {}
     go('measure');
   }
@@ -461,15 +500,23 @@
   }
 
   function nudge(target, dir){
-    if (target === 'cal') { pxPerMm = Math.min(12, Math.max(2, pxPerMm + dir*STEP_CAL)); drawCal(); }
+    if (target === 'cal') { manualCal = true; pxPerMm = Math.min(12, Math.max(2, pxPerMm + dir*STEP_CAL)); drawCal(); }
     else { ringSize = Math.min(24, Math.max(5, ringSize + (dir > 0 ? 1 : -1))); drawRing(); }
   }
 
   // Basılı tutunca hızlanarak değişsin; yalnızca butona gerçekten basılınca çalışır
+  // iOS bazen parmak kalkınca butona haber vermez; o yüzden her yerden durdurulabilsin
+  var stoppers = [];
+  function stopAll(){ stoppers.forEach(function(f){ f(); }); }
+  ['pointerup','pointercancel','touchend','touchcancel','blur'].forEach(function(t){
+    window.addEventListener(t, stopAll, true);
+  });
+  document.addEventListener('visibilitychange', stopAll);
   document.querySelectorAll('.step-btn').forEach(function(b){
     var timer = null, count = 0;
     var target = b.getAttribute('data-target'), dir = parseFloat(b.getAttribute('data-dir'));
     function stop(){ clearTimeout(timer); timer = null; b.classList.remove('pressed'); }
+    stoppers.push(stop);
     function tick(){
       count++;
       var mult = Math.abs(dir) < 1 ? 1 : (count > 25 ? 5 : count > 10 ? 2 : 1);
