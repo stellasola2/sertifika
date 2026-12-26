@@ -573,7 +573,7 @@
       setTimeout(function() { animDone = true; reveal(); }, 950);
 
       var xhr = new XMLHttpRequest();
-      xhr.open('GET', API, true);
+      xhr.open('GET', API + '?id=' + encodeURIComponent(query), true);
       xhr.onreadystatechange = function() {
         if (xhr.readyState !== 4) return;
 
