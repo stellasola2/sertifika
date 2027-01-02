@@ -3,195 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stella Sola · Yüzüğünü Mühürle</title>
+<meta name="theme-color" content="#0B0B0C">
+<title>Stella Sola · Sözünü Mühürle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Mulish:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    background: #0b0b0b; color: #f4efe7;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  :root { --gece:#0B0B0C; --gumus:#C9CBCE; --kagit:#FDFBF7; --murekkep:#1B1A19; --soluk:#6E6A64; --cizgi:#D9D4CA; --mum:#A32D2D;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif; --sans:"Mulish",-apple-system,"Segoe UI",Roboto,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--gece); color:var(--murekkep); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .stage { min-height:100vh; min-height:100svh; overflow:hidden; display:flex; justify-content:center; }
+  .content { width:100%; max-width:470px; padding:30px 16px 40px; display:flex; flex-direction:column; }
+  .brand { text-align:center; color:var(--gumus); font-family:var(--serif); font-size:25px; letter-spacing:.16em; text-indent:.16em; line-height:1; }
+  .dots { display:flex; justify-content:center; gap:6px; margin:20px 0 22px; }
+  .dot { width:34px; height:2px; background:#333336; transition:background .5s; }
+  .dot.on { background:var(--gumus); }
 
-  .stage { position: relative; min-height: 100vh; overflow: hidden;
-    display: flex; justify-content: center; align-items: flex-start; }
-  .content { width: 100%; max-width: 440px; padding: 24px 18px 40px; }
+  .card { background:var(--kagit); border-radius:3px; padding:9px; box-shadow:0 24px 60px rgba(0,0,0,.5); }
+  .ic { border:1px solid var(--cizgi); padding:28px 12px 20px; }
+  .step { opacity:0; transform:translateY(10px); transition:opacity .4s, transform .4s; }
+  .step.show { opacity:1; transform:none; }
+  .step.hide { display:none; }
 
-  .brand { text-align: center; margin-bottom: 14px; }
-  .brand .name { font-size: 15px; letter-spacing: 6px; font-weight: 500; }
-  .brand .tag { font-size: 10px; letter-spacing: 3px; color: #8a8a8a; margin-top: 7px; }
+  h1 { font-family:var(--serif); font-weight:500; font-size:35px; line-height:1.08; text-align:center; text-wrap:balance; margin-bottom:12px; }
+  .lead { font-size:15px; line-height:1.6; color:var(--soluk); text-align:center; text-wrap:pretty; margin-bottom:26px; }
+  label { display:block; font-size:13.5px; font-weight:600; margin-bottom:2px; }
+  input { width:100%; height:46px; background:transparent; border:0; border-bottom:1px solid #A9A398; border-radius:0; color:var(--murekkep);
+    font-family:inherit; font-size:17px; padding:0; transition:border-color .2s, box-shadow .2s; }
+  input::placeholder { color:#8C867C; }
+  input:focus { outline:none; border-color:var(--murekkep); box-shadow:0 1px 0 var(--murekkep); }
+  input[type=date] { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; line-height:46px; }
+  input[type=date]::-webkit-date-and-time-value { text-align:left; margin:0; }
+  input[type=date]::-webkit-calendar-picker-indicator { margin-left:auto; }
+  .field { margin-bottom:14px; }
+  .err { display:block; min-height:19px; margin-top:5px; font-size:13px; line-height:1.4; color:var(--mum); }
+  #step1 label { text-align:center; } #step1 .err { text-align:center; }
+  #order { height:62px; text-align:center; font-family:var(--serif); font-size:36px; font-variant-numeric:lining-nums; letter-spacing:.06em; }
 
-  .dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
-  .dot { width: 24px; height: 3px; border-radius: 2px; background: #2b2b2b; transition: background .4s; }
-  .dot.on { background: #f4efe7; }
+  button, .link { display:block; width:100%; min-height:52px; border-radius:2px; font-family:inherit; font-size:16px; font-weight:600; cursor:pointer; text-align:center; text-decoration:none; }
+  button { background:var(--gece); color:var(--kagit); border:0; transition:background .2s; }
+  button:hover { background:#2A2A2C; }
+  button:disabled { opacity:.6; cursor:default; }
+  .ghost, .ghost:hover { background:none; color:var(--soluk); font-size:14px; font-weight:500; min-height:44px; margin-top:6px; }
+  .link { border:1px solid var(--murekkep); color:var(--murekkep); padding:14px 12px; font-size:15px; line-height:1.4; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--mum); outline-offset:3px; }
 
-  .card { background: #141414; border: 1px solid #262626; border-radius: 18px; padding: 22px 20px; }
+  .ordernum { display:block; text-align:center; font-family:var(--serif); font-size:60px; line-height:1; font-variant-numeric:lining-nums; margin-bottom:14px; }
 
-  .step { opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .4s ease; }
-  .step.show { opacity: 1; transform: translateY(0); }
-  .step.hide { display: none; }
+  .soz { font-family:var(--serif); font-size:24px; line-height:1.42; text-align:center; text-wrap:pretty; font-variant-numeric:lining-nums; padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid var(--cizgi); overflow-wrap:anywhere; }
+  .soz b { font-weight:600; font-style:italic; }
+  .soz b.bos { display:inline-block; width:112px; height:1em; border-bottom:1px solid #A9A398; vertical-align:baseline; }
+  .trust { font-size:13.5px; line-height:1.6; color:var(--soluk); margin:0 0 20px; }
+  .trust b { color:var(--murekkep); font-weight:600; }
 
-  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 22px; text-align: center; margin-bottom: 6px; line-height: 1.3; }
-  .lead { font-size: 13px; line-height: 1.6; color: #b0b0b0; text-align: center; margin-bottom: 18px; }
+  .success { text-align:center; }
+  .dropzone { position:relative; }
+  .stamp, .stampring { position:absolute; inset:0; opacity:0; }
+  .stamp svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 5px 7px rgba(70,15,15,.32)); }
+  .stamp text { font-family:var(--serif); font-weight:600; font-size:31px; }
+  .stampring { border-radius:50%; border:1px solid var(--mum); }
+  .success.play .stamp { animation:bas .7s 2.6s cubic-bezier(.5,0,.3,1) both; }
+  .success.play .stampring { animation:halka .9s ease-out 3.02s forwards; }
+  @keyframes bas { 0%{opacity:0;transform:scale(2.1) rotate(-14deg)} 35%{opacity:1} 62%{opacity:1;transform:scale(.93) rotate(-5deg)} 100%{opacity:1;transform:scale(1) rotate(-5deg)} }
+  @keyframes halka { 0%{opacity:.5;transform:scale(.8)} 100%{opacity:0;transform:scale(1.9)} }
+  .success h1 { margin-bottom:8px; }
+  .success p { font-size:15px; line-height:1.6; color:var(--soluk); text-wrap:pretty; }
+  .thanks { color:var(--murekkep) !important; font-weight:600; }
+  .kod { margin-top:22px; padding-top:20px; border-top:1px solid var(--cizgi); }
+  .kod > span { font-size:13.5px; color:var(--soluk); }
+  #certIdVal { user-select:all; } #certBox { margin-top:18px; }
+  #certWait a { color:var(--murekkep); }
 
-  label { display: block; font-size: 12px; letter-spacing: .5px; color: #cfcfcf; margin: 0 0 8px; }
-  .req { color: #c98a8a; }
-  input { width: 100%; background: #0b0b0b; border: 1px solid #333; border-radius: 10px; color: #f4efe7; font-size: 16px; padding: 11px 14px; font-family: inherit; }
-  input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
-  input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
-  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
-  input:focus { outline: none; border-color: #f4efe7; }
-  input::placeholder { color: #6a6a6a; }
-  .field { margin-bottom: 12px; }
-  .err { font-size: 12px; color: #d98a8a; min-height: 15px; margin-top: 4px; display: block; }
 
-  .trust { background: #0e0e0e; border: 1px solid #242424; border-radius: 11px; padding: 11px 13px; margin: 2px 0 14px; font-size: 11.5px; line-height: 1.55; color: #9a9a9a; }
-  .trust b { color: #cfcfcf; font-weight: 500; }
+    .ic { border:20px solid transparent; border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144' width='144' height='144'%3E%3Cg fill='none' stroke='%2377716A' stroke-width='.65'%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform=''/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform=''/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform=''/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform=''/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(270 72.0 72.0)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(30 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(90 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(120 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(150 12 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(0 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(30 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(60 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(90 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(120 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(150 132 12)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(0 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(30 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(60 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(90 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(120 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(150 12 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(0 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(30 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(60 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(90 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(120 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(150 132 132)'/%3E%3Cpath d='M1 1H143V143H1ZM23 23H121V121H23Z' stroke-width='.9'/%3E%3C/g%3E%3C/svg%3E") 24 / 20px round; }
+    .sertifika { position:relative; text-align:center; }
+    .sertifika::before { content:""; position:absolute; left:50%; top:96px; width:310px; height:min(310px, calc(100% - 96px)); transform:translateX(-50%); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%238A8377' stroke-width='.5' opacity='.26'%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(0.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(7.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(15.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(22.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(30.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(37.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(45.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(52.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(60.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(67.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(75.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(82.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(90.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(97.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(105.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(112.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(120.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(127.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(135.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(142.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(150.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(157.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(165.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(172.5 150 150)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; pointer-events:none; }
+    .sertifika > * { position:relative; }
+    .sertifika .baslik { font-family:var(--serif); font-weight:600; font-size:38px; line-height:1; text-align:center; margin:0; }
+    .sertifika .altbas { font-size:13.5px; line-height:1.4; color:#6E6A64; margin:9px 0 26px; }
+    .sertifika .satir { color:#1B1A19; font-family:var(--serif); font-size:22px; line-height:1.45; font-weight:500; }
+    .sertifika .ad { font-family:var(--serif); font-weight:600; font-style:italic; font-size:36px; line-height:1.1; padding:5px 4px 7px; margin:2px auto 9px; max-width:270px; border-bottom:1px solid #A9A398; overflow-wrap:anywhere; text-wrap:balance; }
+    .satir.ilk { margin-top:16px; } .satir b { font-weight:600; font-style:italic; }
+    .sertifika .gun { color:#1B1A19; font-family:var(--serif); font-style:italic; font-weight:500; font-size:22px; line-height:1.45; font-variant-numeric:lining-nums; } .satir { font-variant-numeric:lining-nums; }
+    .imza { display:grid; grid-template-columns:1fr 102px 1fr; gap:5px; align-items:end; margin-top:22px; }
+    .imza > div:not(.muhur) { font-size:13px; line-height:1.35; color:#6E6A64; padding-bottom:12px; }
+    .imza strong { display:block; min-height:24px; font-weight:600; color:#1B1A19; padding-bottom:5px; margin-bottom:5px; border-bottom:1px solid #A9A398; font-size:12px; line-height:19px; letter-spacing:-.02em; white-space:nowrap; }
+    .imza .muhur { width:102px; height:102px; margin:0; }
+    .sertifika [style*="--i"] { opacity:0; }
+    .yaz [style*="--i"] { animation:yaz .8s calc(.55s + var(--i)*.3s) ease-out both; }
+    @keyframes yaz { from{opacity:0; transform:translateY(7px); filter:blur(3px)} to{opacity:1; transform:none; filter:none} }
+    @media (max-width:360px) { .sertifika .baslik{font-size:33px} .sertifika .ad{font-size:31px} .sertifika .satir{font-size:20px} .imza{grid-template-columns:1fr 70px 1fr} .imza .muhur{width:70px;height:70px} .imza > div:not(.muhur){font-size:11.5px} .imza strong{font-size:10px} .sertifika::before{width:230px} }
+    @media (prefers-reduced-motion:reduce) { .yaz [style*="--i"]{animation-duration:.01s; animation-delay:0s} }
 
-  button { width: 100%; background: #f4efe7; color: #0b0b0b; border: none; border-radius: 11px; font-size: 15px; font-weight: 600; padding: 13px; cursor: pointer; font-family: inherit; letter-spacing: .3px; }
-  button:active { transform: scale(.99); }
-  button:disabled { opacity: .55; cursor: default; }
-  .ghost { background: transparent; color: #8a8a8a; font-weight: 400; font-size: 13px; padding: 9px; margin-top: 2px; }
+    .davet { display:flex; align-items:center; gap:16px; width:100%; padding:20px 18px; background:#A32D2D; border:0; border-radius:3px; color:#FDFBF7; text-align:left; text-decoration:none; cursor:pointer; font-family:var(--sans); min-height:0; transition:background .2s; }
+    .davet:hover { background:#8D2426; }
+    .davet .mini { width:66px; flex-shrink:0; overflow:visible; filter:drop-shadow(0 4px 6px rgba(50,8,8,.4)); transform:rotate(-6deg); animation:selam 1s 2s ease-in-out 3; }
+    .davet .dv b { display:block; color:#FDFBF7; font-family:var(--serif); font-weight:600; font-size:25px; line-height:1.08; }
+    .davet .dv { flex:1; }
+    .davet .dv > span { display:block; margin-top:6px; font-size:14px; font-weight:400; line-height:1.45; color:#F8E4DD; }
+    @keyframes selam { 0%,100%{transform:rotate(-6deg)} 30%{transform:rotate(5deg) translateY(-4px)} 65%{transform:rotate(-9deg)} }
+    @media (prefers-reduced-motion:reduce) { .davet .mini{animation:none} }
 
-  .seal-big { font-size: 40px; text-align: center; margin-bottom: 16px; }
-  .ordernum { display: inline-block; background: #0e0e0e; border: 1px solid #2b2b2b; border-radius: 8px; padding: 4px 12px; color: #f4efe7; font-size: 14px; letter-spacing: 1px; }
-
-  .success { text-align: center; position: relative; }
-  .dropzone { position: relative; height: 86px; margin-bottom: 6px; }
-  .stamp { position: absolute; left: 50%; margin-left: -34px; bottom: 8px; width: 68px; height: 68px; border-radius: 50%;
-    background: #f4efe7; border: 2px solid #7a7a7a; display: flex; align-items: center; justify-content: center; opacity: 0; }
-  .stamp .em { color: #141414; font-size: 30px; line-height: 1; }
-  .stampring { position: absolute; left: 50%; margin-left: -34px; bottom: 8px; width: 68px; height: 68px; border-radius: 50%;
-    border: 2px solid #f4efe7; opacity: 0; }
-  .success.play .stamp { animation: stampDrop .72s cubic-bezier(.34,.62,.3,1) forwards; }
-  .success.play .stampring { animation: stampRing .7s ease .44s forwards; }
-  @keyframes stampDrop {
-    0%   { opacity: 0; transform: translateY(-140px) scale(1.7) rotate(-6deg); }
-    45%  { opacity: 1; }
-    64%  { opacity: 1; transform: translateY(0) scale(.84) rotate(0deg); }
-    80%  { transform: translateY(-8px) scale(1.06); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes stampRing {
-    0%   { opacity: 0; transform: scale(.55); }
-    12%  { opacity: .55; }
-    100% { opacity: 0; transform: scale(3.4); }
-  }
-  .success h2 { font-family: Georgia, serif; font-weight: 500; font-size: 23px; margin-bottom: 8px; }
-  .thanks { font-size: 15px; color: #f4efe7; margin-bottom: 10px; }
-  .success p { font-size: 14px; line-height: 1.7; color: #b0b0b0; }
-
-  .foot { text-align: center; font-size: 11px; color: #5a5a5a; margin-top: 14px; letter-spacing: 2px; }
-
-  /* ---- KUTU KAPAGI (iki panel, beyaz) ---- */
-  .lids { position: fixed; inset: 0; z-index: 50; pointer-events: none; visibility: hidden; }
-  .lid { position: absolute; top: 0; bottom: 0; width: 50%; background: #f6f6f4; overflow: hidden;
-    transition: transform 1.05s cubic-bezier(.76,0,.24,1); box-shadow: 0 0 44px rgba(0,0,0,.45); }
-  .lid.left  { left: 0;  transform: translateX(-101%); border-right: 1px solid #e2e2e2; }
-  .lid.right { right: 0; transform: translateX(101%);  border-left: 1px solid #e2e2e2; }
-  .lids.closed .lid.left  { transform: translateX(0); }
-  .lids.closed .lid.right { transform: translateX(0); }
-
-  /* seam'de birlesen bolunmus logo (gercek logo gorseli) */
-  .logowrap { position: absolute; top: 50%; transform: translateY(-50%); width: 100vw; }
-  .lid.left  .logowrap { left: 0; }
-  .lid.right .logowrap { right: 0; }
-  .logoimg { display: block; margin: 0 auto; width: 58vw; max-width: 280px; height: auto; }
-  .lidtag { text-align: center; font-size: 11px; letter-spacing: 5px; color: #7a7a7a; margin-top: 16px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-  .lids .status { position: absolute; left: 0; right: 0; bottom: 26%; text-align: center; font-size: 11px;
-    letter-spacing: 3px; color: #7a7a7a; opacity: 0; transition: opacity .3s ease; z-index: 2; }
+  /* kutu kapağı */
+  .lids { position:fixed; inset:0; z-index:50; pointer-events:none; visibility:hidden; }
+  .lid { position:absolute; top:0; bottom:0; width:50%; background:#F6F6F4; overflow:hidden; transition:transform 1.05s cubic-bezier(.76,0,.24,1); box-shadow:0 0 44px rgba(0,0,0,.45); }
+  .lid.left { left:0; transform:translateX(-101%); border-right:1px solid #E2E2E2; }
+  .lid.right { right:0; transform:translateX(101%); border-left:1px solid #E2E2E2; }
+  .lids.closed .lid { transform:none; }
+  .logowrap { position:absolute; top:50%; transform:translateY(-50%); width:100vw; }
+  .lid.left .logowrap { left:0; } .lid.right .logowrap { right:0; }
+  .logoimg { display:block; margin:0 auto; width:58vw; max-width:280px; height:auto; }
+  .lids .status { position:absolute; left:0; right:0; bottom:26%; text-align:center; font-family:var(--serif); font-style:italic; font-size:21px; color:#5F5B55; opacity:0; transition:opacity .3s; z-index:2; }
+  @media (max-width:350px){ .ic{padding:22px 5px 16px} h1{font-size:31px} }
+  @media (prefers-reduced-motion:reduce){ .lid,.step{transition-duration:.01s} .success.play .stamp{animation-duration:.01s} .success.play .stampring{animation:none} }
 </style>
 </head>
 <body>
 <div class="stage">
+  <main class="content">
+    <div class="brand">STELLA SOLA</div>
+    <div class="dots" aria-hidden="true"><div class="dot on" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
 
-  <div class="content">
-    <div class="brand">
-      <div class="name">STELLA SOLA</div>
-      <div class="tag">TEK KİŞİ · TEK YÜZÜK</div>
-    </div>
-
-    <div class="dots">
-      <div class="dot on" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div>
-    </div>
-
-    <div class="card">
+    <div class="card"><div class="ic">
       <div class="step show" id="step1">
-        <h1>Yolculuk başlıyor</h1>
-        <p class="lead">Siparişini bulabilmemiz için sipariş numaranı gir. Numaranı sana gönderdiğimiz sipariş mailinde bulabilirsin.</p>
+        <h1>Sözünü mühürlemeye hazır mısın?</h1>
+        <p class="lead">Sipariş numaranı yaz. Numaran, sana gönderdiğimiz sipariş mailinde.</p>
         <div class="field">
-          <label>Sipariş Numarası <span class="req">*</span></label>
-          <input id="order" inputmode="numeric" placeholder="Örn. 1024">
-          <span class="err" id="e-order"></span>
+          <label for="order">Sipariş numarası</label>
+          <input id="order" inputmode="numeric" autocomplete="off" placeholder="1024" aria-describedby="e-order">
+          <span class="err" id="e-order" role="alert"></span>
         </div>
         <button id="btn1">Devam Et</button>
         <div id="orderHelp" style="display:none; margin-top:12px;">
-          <a id="waLink" target="_blank" rel="noopener" href="#" style="display:block; text-align:center; padding:11px; border:1px solid #333; border-radius:10px; color:#f4efe7; text-decoration:none; font-size:13px;">Yardıma mı ihtiyacın var? WhatsApp'tan yaz →</a>
+          <a class="link" id="waLink" target="_blank" rel="noopener" href="#">WhatsApp'tan yardım al</a>
         </div>
       </div>
 
       <div class="step hide" id="step2">
-        <div class="seal-big">🤍</div>
+        <span class="ordernum" id="shownOrder">#</span>
         <h1>Siparişini bulduk</h1>
-        <p class="lead"><span class="ordernum" id="shownOrder">#—</span><br><br>
-          Bu yüzük, bir ömür boyu tek bir kişiye ait olacak. Şimdi onu kime adadığını belirleyelim ve aşkını sonsuza dek mühürleyelim.</p>
+        <p class="lead">Bir ömür boyunca yalnızca bir kişiye ait olacak. Şimdi o kişinin adını yaz.</p>
         <button id="btn2">Mühürlemeye Başla</button>
-        <button class="ghost" id="back2">← Sipariş numarasını değiştir</button>
+        <button class="ghost" id="back2">Sipariş numarasını değiştir</button>
       </div>
 
       <div class="step hide" id="step3">
-        <h1>Aşkını Mühürle</h1>
-        <p class="lead">Bu bilgiler, yüzüğünün kişiye özel sertifikasında yer alacak.</p>
-        <div class="field"><label>Satın Alan Kişi <span class="req">*</span></label>
-          <input id="buyer" placeholder="Adın ve soyadın"><span class="err" id="e-buyer"></span></div>
-        <div class="field"><label>Yüzüğün Sahibi <span class="req">*</span></label>
-          <input id="owner" placeholder="Yüzük kime ait olacak?"><span class="err" id="e-owner"></span></div>
-        <div class="field"><label>İlişkinizin Başlangıç Tarihi <span class="req">*</span></label>
-          <input id="date" type="date"><span class="err" id="e-date"></span></div>
-        <div class="field"><label>T.C. Kimlik Numaran <span class="req">*</span></label>
-          <input id="tc" inputmode="numeric" maxlength="11" placeholder="11 haneli kimlik numaran"><span class="err" id="e-tc"></span></div>
-        <div class="trust"><b>Neden kimlik numarası?</b> "Tek kişi, tek yüzük" sözümüzü güvence altına almak için kimliğini doğruluyoruz. Numaran yalnızca bu kontrolde kullanılır, saklanmaz ve kimseyle paylaşılmaz.</div>
-        <button id="btn3">Yüzüğümü Mühürle</button>
-        <button class="ghost" id="back3">← Geri</button>
+        <p class="soz">Ben, <b id="v-buyer" class="bos"></b><br>Bir ömür sürecek sözümü yalnızca bir kişiye veriyorum:<br><b id="v-owner" class="bos"></b><br>Hikâyemizin ilk günü:<br><b id="v-date" class="bos"></b></p>
+        <div class="field"><label for="buyer">Senin adın ve soyadın</label>
+          <input id="buyer" autocomplete="name" placeholder="Satın alan kişi" aria-describedby="e-buyer"><span class="err" id="e-buyer" role="alert"></span></div>
+        <div class="field"><label for="owner">Onun adı ve soyadı</label>
+          <input id="owner" autocomplete="off" placeholder="Hediyenin sahibi" aria-describedby="e-owner"><span class="err" id="e-owner" role="alert"></span></div>
+        <div class="field"><label for="date">İlişkinizin başladığı gün</label>
+          <input id="date" type="date" aria-describedby="e-date"><span class="err" id="e-date" role="alert"></span></div>
+        <div class="field"><label for="tc">T.C. kimlik numaran</label>
+          <input id="tc" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="11 hane" aria-describedby="e-tc"><span class="err" id="e-tc" role="alert"></span></div>
+        <p class="trust"><b>Neden istiyoruz?</b> Herkes bu sözü yalnızca bir kişiye verebilsin diye. Numaran bu kontrol için kaydedilir, sertifikada görünmez.</p>
+        <button id="btn3">Mühürle</button>
+        <button class="ghost" id="back3">Geri dön</button>
       </div>
 
       <div class="step hide" id="step4">
         <div class="success" id="successBox">
-          <div class="dropzone">
-            <span class="stampring"></span>
-            <div class="stamp"><span class="em">&#9829;</span></div>
+          <div class="sertifika">
+            <h2 class="baslik">Aşk Sözleşmesi</h2><p class="altbas">Stella Sola onaylı</p>
+            <p class="satir" style="--i:0">Ben,</p><div class="ad" id="c-buyer" style="--i:1"></div>
+            <p class="satir" style="--i:2">bir ömür sürecek sözümü</p><p class="satir" style="--i:3">yalnızca bir kişiye veriyorum:</p>
+            <div class="ad" id="c-owner" style="--i:4"></div>
+            <p class="satir ilk" style="--i:6">Hikâyemizin ilk günü:<br><b id="c-date"></b></p>
+            <p class="gun" id="c-days" style="--i:7"></p>
+            <div class="imza"><div style="--i:8"><strong>Mühürlendi</strong>Durum</div>
+              <div class="muhur dropzone"><span class="stampring"></span><div class="stamp">
+            <svg viewBox="0 0 132 132" aria-hidden="true"><defs>
+              <radialGradient id="g1" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#C24A45"/><stop offset=".5" stop-color="#A32D2D"/><stop offset="1" stop-color="#741B1D"/></radialGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E191B"/><stop offset="1" stop-color="#C9534D"/></linearGradient></defs>
+              <path fill="url(#g1)" d="M67 5c13-2 21 5 32 11 12 6 20 13 23 26 3 12 7 21 4 34-3 12-9 19-18 28-9 10-17 19-31 21-13 2-22 0-34-5-13-5-22-10-29-22C7 87 4 78 6 65c1-13 4-22 12-32C26 22 33 17 45 11 53 7 59 6 67 5z"/>
+              <circle cx="66" cy="66" r="43" fill="#982829" stroke="url(#g2)" stroke-width="3"/>
+              <circle cx="66" cy="66" r="37" fill="none" stroke="#B9433F" stroke-width=".8"/>
+              <text id="sealShadow" x="66" y="66" text-anchor="middle" dominant-baseline="central" fill="#F3D9CF"><tspan id="sealText"></tspan></text></svg>
+              </div></div>
+              <div style="--i:8"><strong id="certIdVal"></strong>Sertifika no</div></div>
           </div>
-          <h2>Mühürlendi</h2>
+          <div class="kod">
           <p class="thanks" id="thanks"></p>
-          <p>Aşkın artık sonsuza dek kayıt altında. Yüzüğün üretime hazırlanıyor; kısa süre içinde seninle iletişime geçeceğiz.</p>
-          <div id="certBox" style="display:none; margin-top:16px;">
-            <div style="font-size:11px; letter-spacing:2px; color:#8a8a8a;">SERTİFİKA ID'N</div>
-            <div id="certIdVal" style="font-size:16px; letter-spacing:1px; margin:4px 0 14px; color:#f4efe7;"></div>
-            <a id="noteLink" target="_blank" rel="noopener" href="#" style="display:block; text-align:center; padding:12px; border:1px solid #333; border-radius:10px; color:#f4efe7; text-decoration:none; font-size:14px;">💌 Sevgiline dijital not bırak</a>
+          <p>Sözün kayıt altında. Siparişin üretime hazırlanıyor.</p>
+            <p id="certWait">Sertifika numaran hazırlanıyor…</p>
+            <div id="certBox" style="display:none;">
+              <a class="davet" id="noteLink" target="_blank" rel="noopener" href="#"><svg class="mini" viewBox="0 0 64 46" aria-hidden="true"><rect x="1" y="1" width="62" height="44" rx="2" fill="#F4EDE0"/><path d="M1 45 25 22M63 45 39 22" stroke="#CDBFA8" fill="none"/><path d="M1 2 32 28 63 2" fill="#FDFBF7" stroke="#CDBFA8"/><circle cx="32" cy="26" r="7.5" fill="#A32D2D" stroke="#F4EDE0" stroke-width="1.2"/></svg><span class="dv"><b>Ona bir mektup bırak</b><span>Sertifikasını açtığında onu mühürlü bir zarf karşılasın.</span></span></a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </div></div>
+  </main>
 
-    <div class="foot">STELLA SOLA</div>
+  <div class="lids" id="lids" aria-hidden="true">
+    <div class="lid left"><div class="logowrap"><img class="logoimg" src="stella-sola-logo.png" alt=""></div></div>
+    <div class="lid right"><div class="logowrap"><img class="logoimg" src="stella-sola-logo.png" alt=""></div></div>
+    <div class="status" id="lidStatus">Mühürleniyor</div>
   </div>
-
-  <!-- kutu kapağı -->
-  <div class="lids" id="lids">
-    <div class="lid left"><div class="logowrap"><img class="logoimg" src="stella-sola-logo.png" alt="Stella Sola"><div class="lidtag">BİR ÖMÜR · TEK SÖZ</div></div></div>
-    <div class="lid right"><div class="logowrap"><img class="logoimg" src="stella-sola-logo.png" alt="Stella Sola"><div class="lidtag">BİR ÖMÜR · TEK SÖZ</div></div></div>
-    <div class="status" id="lidStatus">MÜHÜRLENİYOR</div>
-  </div>
-
 </div>
-
 <script>
   var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8cJw7YogOtR8YWPSjT8SMMmjVTetY9UIby85l_8Vtw6HBsdLCOM9Tz4xj0XtRFw0f/exec";
   var NOTE_URL = "https://sertifika.stellasola.com/";
   function $(id){ return document.getElementById(id); }
   function setErr(id,msg){ var el=$("e-"+id); if(el) el.textContent = msg||""; }
 
-  var WHATSAPP_NO = "90XXXXXXXXXX"; // <-- WhatsApp numaranı buraya yaz (ör. 905551234567)
+  var WHATSAPP_NO = "905521183012";
   var orderFails = 0;
 
   // Apps Script GET'i CORS'u aşmak için JSONP ile okunur
@@ -219,9 +237,11 @@
       if(d && d.code){
         $("certIdVal").textContent = d.code;
         $("noteLink").href = NOTE_URL + "?id=" + encodeURIComponent(d.code) + "&not=1";
-        $("certBox").style.display = "block";
+        $("certBox").style.display = "block"; $("certWait").style.display = "none";
       } else if(tries > 0){
         setTimeout(function(){ fetchCert(order, tries-1); }, 1500);
+      } else {
+        $("certWait").innerHTML = 'Sertifika numaranı şu an gösteremedik. <a target="_blank" rel="noopener" href="https://wa.me/'+WHATSAPP_NO+'?text='+encodeURIComponent("Merhaba, #"+order+" numaralı siparişimi mühürledim ama sertifika numaram görünmedi.")+'">WhatsApp\'tan yaz</a>, kaydını birlikte kontrol edelim.';
       }
     });
   }
@@ -229,7 +249,7 @@
   var lids=$("lids");
   // kapağı kapat, altındaki adımı değiştir, sonra aç
   function lidTransition(from,to,dotIdx,statusText){
-    $("lidStatus").textContent = statusText || "MÜHÜRLENİYOR";
+    $("lidStatus").textContent = statusText || "Mühürleniyor";
     lids.style.visibility="visible";
     lids.classList.remove("closed");   // açık taban durumu
     void lids.offsetWidth;             // reflow: kapanma da off-screen'den animasyonlu başlasın
@@ -243,7 +263,7 @@
       $("step"+from).classList.add("hide");
       $("step"+to).classList.remove("hide");
       void $("step"+to).offsetWidth;
-      $("step"+to).classList.add("show");
+      $("step"+to).classList.add("show"); window.scrollTo(0,0);
       for(var i=1;i<=3;i++){ $("d"+i).classList.toggle("on", i<=dotIdx); }
     }, 1200);
     setTimeout(function(){ lids.classList.remove("closed"); }, 1450); // AÇIL (1.05s)
@@ -258,6 +278,7 @@
       $("step"+to).classList.remove("hide");
       void $("step"+to).offsetWidth;
       $("step"+to).classList.add("show");
+      window.scrollTo(0,0);
       for(var i=1;i<=3;i++){ $("d"+i).classList.toggle("on", i<=dotIdx); }
     },180);
   }
@@ -278,14 +299,14 @@
     if(!order){ setErr("order","Sipariş numaranı gir."); return; }
     function proceed(name){
       $("shownOrder").textContent="#"+order;
-      lidTransition(1,2,2,"SİPARİŞİN ARANIYOR");
+      lidTransition(1,2,2,"Siparişin açılıyor");
     }
     var btn=$("btn1"); btn.disabled=true; btn.textContent="Aranıyor…";
     jsonp(APPS_SCRIPT_URL+"?order="+encodeURIComponent(order), function(d){
       btn.disabled=false; btn.textContent="Devam Et";
       if(!d){ orderFail("Bağlantı kurulamadı, tekrar dene."); return; }
       if(!d.found){ orderFail("Bu sipariş numarasını bulamadık. Kontrol edip tekrar dene."); return; }
-      if(d.sealed){ setErr("order","Bu sipariş zaten mühürlenmiş 🤍"); showWhatsApp(); return; }
+      if(d.sealed){ setErr("order","Bu sipariş zaten mühürlenmiş."); showWhatsApp(); return; }
       proceed(d.name);
     });
   });
@@ -299,24 +320,25 @@
         date=$("date").value.trim(), tc=$("tc").value.trim(), order=$("order").value.trim();
     var ok=true;
     if(!buyer){ setErr("buyer","Adını gir."); ok=false; }
-    if(!owner){ setErr("owner","Yüzüğün sahibini gir."); ok=false; }
+    if(!owner){ setErr("owner","Onun adını gir."); ok=false; }
     if(!date){ setErr("date","Tarihi seç."); ok=false; }
     if(!tc){ setErr("tc","Kimlik numaranı gir."); ok=false; }
     else if(!validTC(tc)){ setErr("tc","Geçerli bir T.C. kimlik numarası gir."); ok=false; }
-    if(!ok) return;
+    if(!ok){ var bad=["buyer","owner","date","tc"].filter(function(f){ return $("e-"+f).textContent; })[0]; if(bad) $(bad).focus(); return; }
 
     var btn=$("btn3"); btn.disabled=true; btn.textContent="Gönderiliyor…";
     var payload={ order:order, buyer:buyer, owner:owner, date:date, tc:tc };
     function done(){
       var ad = (buyer.split(/\s+/)[0] || buyer);
-      $("thanks").textContent = ad + ", teşekkürler 🤍";
-      lidTransition(3,4,3,"MÜHÜRLENİYOR");
+      $("thanks").textContent = "Teşekkürler " + ad + ".";
+      fillCertificate(buyer, owner, date); setTimeout(function(){ $("successBox").classList.add("yaz"); }, 1450);
+      lidTransition(3,4,3,"Mühürleniyor");
       fetchCert(order, 6);
     }
 
     if(APPS_SCRIPT_URL==="BURAYA_APPS_SCRIPT_URL"){ setTimeout(done,400); return; }
     fetch(APPS_SCRIPT_URL,{ method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) })
-      .then(done).catch(function(){ btn.disabled=false; btn.textContent="Yüzüğümü Mühürle"; setErr("tc","Bir sorun oldu, tekrar dene."); });
+      .then(done).catch(function(){ btn.disabled=false; btn.textContent="Mühürle"; setErr("tc","Bir sorun oldu, tekrar dene."); });
   });
 
   // Tarih: cihazın kendi takvimi (dokununca OS picker açılır; iOS'ta showPicker glitch yapıyordu, kaldırıldı). İleri tarih engelli.
@@ -327,6 +349,30 @@
   })();
   $("tc").addEventListener("input", function(e){ e.target.value=e.target.value.replace(/[^0-9]/g,""); });
   $("order").addEventListener("input", function(e){ e.target.value=e.target.value.replace(/[^0-9]/g,""); });
+
+  // Sözleşme metni yazdıkça dolar
+  function trDate(v){
+    var p=v.split("-"); if(p.length!==3) return "";
+    return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+  }
+  function live(){
+    [["buyer","v-buyer"],["owner","v-owner"]].forEach(function(x){
+      var v=$(x[0]).value.trim(); $(x[1]).textContent=v; $(x[1]).classList.toggle("bos",!v); });
+    var d=trDate($("date").value); $("v-date").textContent=d; $("v-date").classList.toggle("bos",!d);
+  }
+  ["buyer","owner","date"].forEach(function(f){ $(f).addEventListener("input",live); $(f).addEventListener("change",live); });
+  live();
+
+  function fillCertificate(buyer, owner, date){
+    $("c-buyer").textContent=buyer; $("c-owner").textContent=owner; $("c-date").textContent=trDate(date);
+    var p=date.split("-"), now=new Date();
+    var gun=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(+p[0],+p[1]-1,+p[2]))/864e5);
+    $("c-days").textContent = gun>0 ? gun.toLocaleString("tr-TR")+" gündür birlikte" : "";
+    function h(s){ return s.charAt(0).toLocaleUpperCase("tr-TR"); }
+    $("sealText").textContent=h(buyer)+"\u2009&\u2009"+h(owner);
+  }
+  // Enter ile ilerle
+  $("order").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btn1").click(); });
 </script>
 </body>
 </html>

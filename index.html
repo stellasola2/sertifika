@@ -8,353 +8,114 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Raleway:wght@200;300;400;500;600&family=Cinzel:wght@500;600&display=swap" rel="stylesheet" />
 
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Mulish:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --black:#0B0B0C; --white:#fff; --gumus:#C9CBCE; --kagit:#FDFBF7; --ink:#1B1A19; --gray:#6E6A64; --light:#D9D4CA; --mum:#A32D2D;
+      --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif; --sans:"Mulish",-apple-system,"Segoe UI",Roboto,sans-serif; }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; background:var(--black); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+    .page { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; padding:32px 16px 36px; }
+    .brand { margin-bottom:26px; color:var(--gumus); font-family:var(--serif); font-size:25px; letter-spacing:.16em; text-indent:.16em; line-height:1; }
+    .kagit { width:100%; max-width:480px; background:var(--kagit); border-radius:3px; padding:9px; box-shadow:0 24px 60px rgba(0,0,0,.5); }
+    .kagit-ic { border:1px solid var(--light); padding:30px 14px 24px; }
+    .card-title { font-family:var(--serif); font-weight:500; font-size:35px; line-height:1.08; text-align:center; text-wrap:balance; margin-bottom:12px; }
+    .card-desc { display:block; font-size:15px; line-height:1.6; color:var(--gray); text-align:center; text-wrap:pretty; margin-bottom:26px; }
+    .field-label { display:block; font-size:13.5px; font-weight:600; margin-bottom:2px; }
+    .field-input { width:100%; height:48px; border:0; border-bottom:1px solid #A9A398; border-radius:0; background:transparent; font-family:inherit; font-size:18px; color:var(--ink); outline:none; }
+    .field-input:focus { border-color:var(--ink); box-shadow:0 1px 0 var(--ink); }
+    ::placeholder { color:#8C867C; opacity:1; }
+    .btn { display:block; width:100%; min-height:52px; margin-top:24px; padding:12px 14px; background:var(--black); color:var(--kagit); border:1px solid var(--black); border-radius:2px;
+      font-family:inherit; font-size:16px; font-weight:600; line-height:1.3; cursor:pointer; transition:background .2s; }
+    .btn:hover { background:#2A2A2C; } .btn:disabled { opacity:.55; cursor:default; }
+    .btn.ghost { background:transparent; color:var(--ink); border-color:#A9A398; } .btn.ghost:hover { border-color:var(--ink); }
+    button:focus-visible { outline:2px solid var(--mum); outline-offset:3px; }
+    .spinner { display:none; }
+    .result-error { margin-top:18px; } .result-error p { font-size:14.5px; line-height:1.55; color:var(--mum); text-align:center; overflow-wrap:anywhere; }
 
-    :root {
-      --black: #0e0e0e;
-      --white: #ffffff;
-      --off:   #f7f7f7;
-      --gray:  #6b6b6b;
-      --light: #e0e0e0;
-    }
+    /* doğrulanınca form gider, kâğıt sertifikaya dönüşür */
+    body.dogrulandi .sorgu { display:none; }
+    .sertifika { text-align:center; }
+    .muhur { width:136px; height:136px; margin:26px auto 22px; position:relative; }
+    .muhur svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 5px 7px rgba(70,15,15,.32)); animation:bas .7s 3.5s cubic-bezier(.5,0,.3,1) both; }
+    .muhur text { font-family:var(--serif); font-weight:600; font-size:31px; }
+    .muhur::after { content:""; position:absolute; inset:0; border-radius:50%; border:1px solid var(--mum); opacity:0; animation:halka .9s 3.92s ease-out; }
+    @keyframes bas { 0%{opacity:0;transform:scale(2.1) rotate(-14deg)} 35%{opacity:1} 62%{opacity:1;transform:scale(.93) rotate(-5deg)} 100%{opacity:1;transform:rotate(-5deg)} }
+    @keyframes halka { 0%{opacity:.5;transform:scale(.8)} 100%{opacity:0;transform:scale(1.9)} }
 
-    html, body {
-      min-height: 100vh;
-      background: var(--black);
-      color: var(--white);
-      font-family: 'Raleway', sans-serif;
-      font-weight: 300;
-    }
+    /* mektup */
+    .mektup-alani:empty { display:none; } .mektup-alani { width:100%; max-width:480px; margin-top:16px; }
 
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background: repeating-linear-gradient(
-        0deg, transparent, transparent 80px,
-        rgba(255,255,255,0.015) 80px, rgba(255,255,255,0.015) 81px
-      );
-      pointer-events: none; z-index: 0;
-    }
+    .mektup { padding:26px 0 6px; text-align:center; color:#F4F0E8; }
+    .mektup h2 { font-family:var(--serif); font-weight:500; font-size:40px; line-height:1.05; text-wrap:balance; }
+    .mektup .bilgi { font-size:15.5px; line-height:1.55; color:var(--gumus); margin:8px 0 22px; }
+    .kalan { font-family:var(--serif); font-size:30px; font-weight:500; font-variant-numeric:lining-nums; line-height:1.2; margin-top:10px; }
+    .sahne { position:relative; isolation:isolate; max-width:400px; margin:0 auto; }
+    .mektup-govde { position:relative; z-index:1; display:grid; grid-template-rows:0fr; margin:0 16px; transition:grid-template-rows 1.1s .75s cubic-bezier(.3,0,.1,1), margin-bottom 1.1s .75s cubic-bezier(.3,0,.1,1); }
+    .mektup-govde > div { overflow:hidden; visibility:hidden; background:#FFFEFB; }
+    .mektup-metin { min-height:300px; padding:34px 24px 140px; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); font-family:var(--serif); font-style:italic; font-weight:500; font-size:24px; line-height:1.48; }
+    .zarf { position:relative; aspect-ratio:3/2; }
+    .arka,.cep,.kapak { position:absolute; inset:0; } .arka { z-index:0; background:#D9CDB8; border-radius:3px; }
+    .cep { z-index:2; width:100%; height:100%; filter:drop-shadow(0 -1px 2px rgba(60,45,20,.22)); }
+    .kapak { z-index:3; height:62%; transform-origin:top; transform:perspective(900px) rotateX(0deg); transition:transform .65s .2s ease-in-out, z-index 0s .52s; filter:drop-shadow(0 3px 4px rgba(60,45,20,.28)); } .kapak svg { display:block; width:100%; height:100%; }
+    .zarf .muhur { position:absolute; z-index:4; left:50%; top:60%; width:88px; height:88px; margin:-44px 0 0 -44px; transition:transform .35s, opacity .35s; }
+    .zarf .muhur svg { animation:nabiz 2.4s 1s ease-in-out infinite; } .zarf .muhur::after { display:none; } .zarf .muhur text { font-size:58px; }
+    @keyframes nabiz { 0%,55%,100%{transform:rotate(-5deg) scale(1)} 25%{transform:rotate(-2deg) scale(1.09)} }
+    .zarf-dokun { position:absolute; inset:0; z-index:5; width:100%; background:none; border:0; cursor:pointer; }
+    .kilitli .muhur svg { animation:none; transform:rotate(-5deg); }
+    .acik .zarf .muhur { opacity:0; transform:scale(1.35) translateY(16px); } .acik .kapak { transform:perspective(900px) rotateX(180deg); z-index:0; }
+    .acik .mektup-govde { grid-template-rows:1fr; margin-bottom:-120px; } .acik .mektup-govde > div { visibility:visible; } .acik .zarf-dokun { display:none; }
+    @media (prefers-reduced-motion:reduce) { .zarf .muhur svg{animation:none} .kapak,.mektup-govde{transition-duration:.01s; transition-delay:0s} }
 
-    .page {
-      position: relative; z-index: 1;
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 3rem 1.5rem;
-    }
+    .davet { display:flex; align-items:center; gap:16px; width:100%; padding:20px 18px; background:#A32D2D; border:0; border-radius:3px; color:#FDFBF7; text-align:left; text-decoration:none; cursor:pointer; font-family:var(--sans); min-height:0; transition:background .2s; }
+    .davet:hover { background:#8D2426; }
+    .davet .mini { width:66px; flex-shrink:0; overflow:visible; filter:drop-shadow(0 4px 6px rgba(50,8,8,.4)); transform:rotate(-6deg); animation:selam 1s 2s ease-in-out 3; }
+    .davet .dv b { display:block; color:#FDFBF7; font-family:var(--serif); font-weight:600; font-size:25px; line-height:1.08; }
+    .davet .dv { flex:1; }
+    .davet .dv > span { display:block; margin-top:6px; font-size:14px; font-weight:400; line-height:1.45; color:#F8E4DD; }
+    @keyframes selam { 0%,100%{transform:rotate(-6deg)} 30%{transform:rotate(5deg) translateY(-4px)} 65%{transform:rotate(-9deg)} }
+    @media (prefers-reduced-motion:reduce) { .davet .mini{animation:none} }
 
-    .brand { text-align: center; margin-bottom: 3.5rem; animation: fadeDown 0.8s ease both; }
-    .brand-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.2rem; font-weight: 400;
-      letter-spacing: 0.25em; text-transform: uppercase;
-      color: var(--white); display: block;
-    }
-    .brand-line { width: 48px; height: 1px; background: var(--white); margin: 0.8rem auto; opacity: 0.3; }
-    .brand-sub {
-      font-size: 0.72rem; letter-spacing: 0.4em;
-      text-transform: uppercase; color: var(--white);
-      display: block; font-weight: 600; opacity: 0.7;
-    }
+    .note-trigger { max-width:480px; margin-top:22px; }
+    .note-trigger.sade { justify-content:center; background:none; border:1px solid #57585B; padding:15px; } .note-trigger.sade .mini,.note-trigger.sade .dv > span { display:none; } .note-trigger.sade { text-align:center; } .note-trigger.sade b { font-family:var(--sans); font-size:15.5px; }
+    .footer { margin-top:28px; font-size:13px; color:#8E8F92; text-align:center; }
 
-    .card {
-      width: 100%; max-width: 500px;
-      background: var(--white); color: var(--black);
-      position: relative; animation: fadeUp 0.8s 0.2s ease both;
-    }
-    .card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0;
-      height: 3px; background: var(--white);
-    }
-    .card-inner { padding: 2.8rem 2.8rem 3rem; }
-    .card-eyebrow {
-      font-size: 0.6rem; letter-spacing: 0.35em;
-      text-transform: uppercase; color: var(--gray);
-      margin-bottom: 0.5rem; display: block;
-    }
-    .card-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.6rem; font-weight: 400; font-style: italic;
-      color: var(--black); margin-bottom: 0.3rem; line-height: 1.2;
-    }
-    .card-desc {
-      font-size: 0.72rem; letter-spacing: 0.1em;
-      color: var(--gray); margin-bottom: 2.2rem; display: block;
-    }
+    .note-modal,.card-modal { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+    .note-modal { z-index:1500; } .card-modal { z-index:1600; } .note-modal.active,.card-modal.active { display:flex; }
+    .note-modal-card,.card-modal-inner { position:relative; width:100%; max-width:430px; margin:auto; background:var(--kagit); border-radius:3px; padding:50px 24px 24px; }
+    .card-modal-inner { max-width:330px; padding:50px 18px 20px; } .card-modal-inner img { display:block; width:100%; max-height:58vh; object-fit:contain; margin-bottom:16px; }
+    .note-close { position:absolute; top:4px; right:4px; width:44px; height:44px; background:none; border:0; font-size:18px; color:var(--gray); cursor:pointer; }
+    .note-progress { position:absolute; top:25px; left:24px; display:flex; gap:6px; } .note-progress span { width:28px; height:2px; background:var(--light); } .note-progress span.active { background:var(--ink); }
+    .note-step { display:none; } .note-step.active { display:block; }
+    .note-step-title { font-family:var(--serif); font-weight:500; font-size:30px; line-height:1.15; margin-bottom:18px; }
+    .note-field { margin-bottom:18px; }
+    .note-textarea,.note-date,.note-time { width:100%; border:1px solid #A9A398; border-radius:2px; background:transparent; color:var(--ink); font-family:inherit; font-size:17px; outline:none; }
+    .note-textarea { min-height:170px; resize:vertical; padding:14px; font-family:var(--serif); font-size:21px; line-height:1.45; } .note-date,.note-time { height:50px; padding:0 12px; min-width:0; }
+    .note-textarea:focus,.note-date:focus,.note-time:focus { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+    .note-nav { display:flex; flex-wrap:wrap; gap:10px; } .note-nav .btn { margin-top:0; flex:1 1 auto; width:auto; }
+    .note-hint { font-size:15px; line-height:1.6; color:var(--gray); margin-bottom:18px; }
+    .note-status { margin-top:14px; font-size:14.5px; } .note-status.ok { color:#2F6F4F; } .note-status.err { color:var(--mum); }
+    .tag-hint { margin-top:14px; text-align:center; font-size:14px; line-height:1.5; color:var(--gray); }
 
-    .field-label {
-      font-size: 0.62rem; letter-spacing: 0.3em;
-      text-transform: uppercase; color: var(--gray);
-      display: block; margin-bottom: 0.6rem;
-    }
-    .field-input {
-      width: 100%; border: none; border-bottom: 1.5px solid var(--light);
-      background: transparent; padding: 0.7rem 0;
-      font-family: 'Raleway', sans-serif; font-size: 1rem;
-      font-weight: 400; color: var(--black); outline: none;
-      transition: border-color 0.3s; letter-spacing: 0.08em;
-    }
-    .field-input:focus { border-bottom-color: var(--black); }
-    .field-input::placeholder { color: #ccc; font-size: 0.88rem; }
-
-    .btn {
-      display: block; width: 100%; margin-top: 2rem; padding: 1rem;
-      background: var(--black); color: var(--white);
-      font-family: 'Raleway', sans-serif; font-size: 0.68rem; font-weight: 500;
-      letter-spacing: 0.4em; text-transform: uppercase;
-      border: none; cursor: pointer; transition: opacity 0.3s;
-    }
-    .btn:hover { opacity: 0.8; }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-inner { display: flex; align-items: center; justify-content: center; gap: 10px; }
-    .spinner {
-      display: none; width: 13px; height: 13px;
-      border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff;
-      border-radius: 50%; animation: spin 0.6s linear infinite;
-    }
-    .btn.loading .spinner { display: block; }
-
-    #ss-result { margin-top: 2rem; }
-    .result-box { animation: fadeUp 0.5s ease both; }
-
-    .result-success {
-      background: var(--off);
-      border-left: 3px solid var(--black);
-      padding: 1.8rem 2rem;
-    }
-    .result-verified {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 1.4rem;
-    }
-    .verified-icon { width: 28px; height: 28px; flex-shrink: 0; }
-    .verified-text {
-      font-size: 0.6rem; letter-spacing: 0.35em;
-      text-transform: uppercase; color: var(--black); font-weight: 600;
-    }
-    .result-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 2rem; font-weight: 700;
-      color: var(--black); line-height: 1.1;
-      margin-bottom: 0.3rem; display: block;
-    }
-    .result-urun {
-      font-size: 0.78rem; color: var(--gray);
-      letter-spacing: 0.1em; text-transform: uppercase;
-      font-weight: 500; display: block; margin-bottom: 1rem;
-    }
-    .result-divider { width: 32px; height: 1px; background: var(--light); margin-bottom: 1rem; }
-
-    .day-counter {
-      margin: 1.2rem 0 1.4rem;
-      text-align: center;
-      padding: 1.3rem 1rem;
-      border-top: 1px solid var(--light);
-      border-bottom: 1px solid var(--light);
-    }
-    .day-counter-num {
-      display: block;
-      font-family: 'Playfair Display', serif;
-      font-size: 2.6rem; font-weight: 700;
-      color: var(--black); line-height: 1;
-      margin-bottom: 0.4rem;
-    }
-    .day-counter-label {
-      display: block;
-      font-size: 0.66rem; letter-spacing: 0.22em;
-      text-transform: uppercase; color: var(--gray);
-    }
-    .result-meta {
-      font-size: 0.72rem; color: var(--gray);
-      letter-spacing: 0.08em; display: block; margin-bottom: 0.3rem;
-    }
-    .result-id {
-      font-size: 0.62rem; letter-spacing: 0.2em;
-      text-transform: uppercase; color: var(--gray);
-      display: flex; align-items: center; gap: 6px;
-      margin-top: 1.2rem; padding-top: 1.2rem;
-      border-top: 1px solid var(--light);
-    }
-    .result-id-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--black); flex-shrink: 0; }
-
-    .result-note {
-      margin-top: 1.4rem;
-      padding: 1.4rem 1.6rem;
-      background: var(--black);
-      text-align: center;
-    }
-    .result-note-line { width: 24px; height: 1px; background: rgba(255,255,255,0.3); margin: 0 auto 0.9rem; }
-    .result-note-line.bottom { margin: 0.9rem auto 0; }
-    .result-note-text {
-      font-family: 'Playfair Display', serif;
-      font-size: 0.88rem; font-style: italic;
-      color: var(--white); line-height: 1.8;
-    }
-    .result-note-text strong { font-style: normal; font-weight: 700; color: var(--white); }
-
-    .share-teaser {
-      margin-top: 1.2rem;
-      padding: 1.2rem 1.6rem;
-      border: 1px solid var(--light);
-      text-align: center;
-    }
-    .share-teaser-text {
-      font-size: 0.75rem; color: var(--gray);
-      line-height: 1.7; letter-spacing: 0.04em; display: block;
-      margin-bottom: 1rem;
-    }
-    .share-teaser-text strong { color: var(--black); font-weight: 600; }
-    .share-dismiss-btn {
-      display: inline-block;
-      padding: 0.55rem 1.4rem;
-      background: var(--black); color: var(--white);
-      font-family: 'Raleway', sans-serif; font-size: 0.6rem;
-      font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase;
-      border: none; cursor: pointer; transition: opacity 0.3s;
-    }
-    .share-dismiss-btn:hover { opacity: 0.7; }
-
-    /* ── Paylaşılabilir Kart Önizleme Modalı ── */
-    .card-modal {
-      position: fixed; inset: 0; z-index: 1600;
-      background: rgba(0,0,0,0.7);
-      display: none; align-items: center; justify-content: center;
-      padding: 1.2rem;
-    }
-    .card-modal.active { display: flex; }
-    .card-modal-inner {
-      width: 100%; max-width: 300px; background: var(--white);
-      padding: 1rem 1rem 1.4rem; position: relative;
-      animation: fadeUp 0.35s ease both;
-    }
-    .card-modal-inner img { width: 100%; display: block; margin-bottom: 1rem; }
-    .card-modal-inner .note-nav { flex-wrap: nowrap; }
-    .tag-hint {
-      margin-top: 1rem; text-align: center;
-      font-family: 'Playfair Display', serif; font-style: italic;
-      font-size: 0.82rem; color: var(--gray); line-height: 1.6;
-    }
-    .tag-hint strong { color: var(--black); font-style: normal; font-weight: 600; }
-
-    .result-error {
-      background: var(--off); border-left: 3px solid var(--gray); padding: 1.2rem 1.5rem;
-    }
-    .result-error p { font-size: 0.82rem; color: #555; line-height: 1.6; }
-
-    .footer {
-      margin-top: 2.5rem; text-align: center;
-      font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
-      color: rgba(255,255,255,0.2); animation: fadeUp 0.8s 0.4s ease both;
-    }
-
-    /* ── Mektup Bırakma: tetikleyici + adım adım pencere ── */
-    .note-trigger {
-      position: relative;
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      margin: 2.6rem auto 0; padding: 1.1rem 1.6rem;
-      max-width: 360px; width: 100%;
-      background: rgba(255,255,255,0.035);
-      border: 1px solid rgba(255,255,255,0.28);
-      color: #fff; cursor: pointer;
-      animation: noteGlow 3.2s ease-in-out infinite;
-      transition: background 0.3s, border-color 0.3s, transform 0.3s;
-    }
-    .note-trigger:hover {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.55);
-      transform: translateY(-2px);
-    }
-    .note-trigger-icon { font-size: 1.15rem; line-height: 1; }
-    .note-trigger-text {
-      font-family: 'Playfair Display', serif; font-style: italic;
-      font-size: 0.98rem; letter-spacing: 0.01em;
-    }
-    .note-trigger-badge {
-      position: absolute; top: -11px; right: -10px;
-      background: #fff; color: var(--black);
-      font-family: 'Raleway', sans-serif; font-size: 0.55rem; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 3px 9px;
-    }
-    @keyframes noteGlow {
-      0%, 100% { box-shadow: 0 0 0 rgba(255,255,255,0); }
-      50%      { box-shadow: 0 0 22px rgba(255,255,255,0.14); }
-    }
-
-    .note-modal {
-      position: fixed; inset: 0; z-index: 1500;
-      background: rgba(0,0,0,0.6);
-      display: none; align-items: center; justify-content: center;
-      padding: 1.2rem;
-    }
-    .note-modal.active { display: flex; }
-    .note-modal-card {
-      width: 100%; max-width: 420px; background: var(--white); color: var(--black);
-      padding: 2.6rem 2rem 2.2rem; position: relative; animation: fadeUp 0.35s ease both;
-    }
-    .note-close {
-      position: absolute; top: 14px; right: 16px; background: none; border: none;
-      font-size: 1.1rem; color: var(--gray); cursor: pointer; line-height: 1;
-    }
-    .note-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.8rem; }
-    .note-progress span { width: 6px; height: 6px; border-radius: 50%; background: var(--light); }
-    .note-progress span.active { background: var(--black); }
-
-    .note-step { display: none; }
-    .note-step.active { display: block; }
-    .note-step-title {
-      font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.25rem;
-      margin-bottom: 1.4rem;
-    }
-    .note-nav { display: flex; gap: 0.7rem; margin-top: 0.4rem; flex-wrap: wrap; }
-    .note-nav .btn { margin-top: 0; flex: 1 1 auto; }
-    .note-nav .btn.ghost { background: transparent; color: var(--black); border: 1px solid var(--light); }
-
-    .note-field { margin-bottom: 1.2rem; }
-    .note-textarea {
-      width: 100%; min-height: 110px; resize: vertical;
-      border: 1.5px solid var(--light); background: transparent;
-      padding: 0.8rem; font-family: 'Raleway', sans-serif; font-size: 0.92rem;
-      color: var(--black); outline: none; letter-spacing: 0.02em; line-height: 1.6;
-    }
-    .note-textarea:focus { border-color: var(--black); }
-    .note-hint { font-size: 0.75rem; color: var(--gray); line-height: 1.6; margin-bottom: 1.2rem; }
-    .note-date, .note-time {
-      width: 100%; border: 1.5px solid var(--light); background: transparent;
-      padding: 0.75rem 0.8rem;
-      font-family: 'Raleway', sans-serif; font-size: 0.95rem;
-      color: var(--black); outline: none;
-    }
-    .note-time { margin-top: 0.9rem; }
-    .note-date:focus, .note-time:focus { border-color: var(--black); }
-    .note-status { margin-top: 1rem; font-size: 0.78rem; letter-spacing: 0.04em; }
-    .note-status.ok  { color: #2f6f4f; }
-    .note-status.err { color: #a33; }
-
-    /* ── Sorgu sonucunda görünen mektup (kilitli / açık) ── */
-    .letter-locked {
-      margin-top: 1.4rem; padding: 1.4rem 1.6rem;
-      border: 1px dashed var(--light); text-align: center;
-    }
-    .letter-locked-text {
-      font-size: 0.8rem; color: var(--gray); letter-spacing: 0.04em; line-height: 1.7;
-    }
-    .letter-locked-text strong { color: var(--black); font-weight: 600; }
-
-    .letter-unlocked {
-      margin-top: 1.4rem; padding: 1.6rem 1.8rem;
-      background: var(--black); text-align: left;
-    }
-    .letter-unlocked-eyebrow {
-      font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase;
-      color: rgba(255,255,255,0.5); display: block; margin-bottom: 0.8rem;
-    }
-    .letter-unlocked-text {
-      font-family: 'Playfair Display', serif; font-style: italic;
-      font-size: 0.95rem; color: var(--white); line-height: 1.9;
-      white-space: pre-wrap;
-    }
-
+    .kagit-ic { border:20px solid transparent; border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 144' width='144' height='144'%3E%3Cg fill='none' stroke='%2377716A' stroke-width='.65'%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform=''/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 13.7 L26.0 15.2 L27.0 16.6 L28.0 17.6 L29.0 18.3 L30.0 18.5 L31.0 18.3 L32.0 17.6 L33.0 16.6 L34.0 15.2 L35.0 13.7 L36.0 12.0 L37.0 10.3 L38.0 8.8 L39.0 7.4 L40.0 6.4 L41.0 5.7 L42.0 5.5 L43.0 5.7 L44.0 6.4 L45.0 7.4 L46.0 8.7 L47.0 10.3 L48.0 12.0 L49.0 13.7 L50.0 15.2 L51.0 16.6 L52.0 17.6 L53.0 18.3 L54.0 18.5 L55.0 18.3 L56.0 17.6 L57.0 16.6 L58.0 15.2 L59.0 13.7 L60.0 12.0 L61.0 10.3 L62.0 8.8 L63.0 7.4 L64.0 6.4 L65.0 5.7 L66.0 5.5 L67.0 5.7 L68.0 6.4 L69.0 7.4 L70.0 8.7 L71.0 10.3 L72.0 12.0 L73.0 13.7 L74.0 15.3 L75.0 16.6 L76.0 17.6 L77.0 18.3 L78.0 18.5 L79.0 18.3 L80.0 17.6 L81.0 16.6 L82.0 15.2 L83.0 13.7 L84.0 12.0 L85.0 10.3 L86.0 8.8 L87.0 7.4 L88.0 6.4 L89.0 5.7 L90.0 5.5 L91.0 5.7 L92.0 6.4 L93.0 7.4 L94.0 8.8 L95.0 10.3 L96.0 12.0 L97.0 13.7 L98.0 15.2 L99.0 16.6 L100.0 17.6 L101.0 18.3 L102.0 18.5 L103.0 18.3 L104.0 17.6 L105.0 16.6 L106.0 15.3 L107.0 13.7 L108.0 12.0 L109.0 10.3 L110.0 8.8 L111.0 7.4 L112.0 6.4 L113.0 5.7 L114.0 5.5 L115.0 5.7 L116.0 6.4 L117.0 7.4 L118.0 8.7 L119.0 10.3 L120.0 12.0' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform=''/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 18.5 L25.0 18.3 L26.0 17.6 L27.0 16.6 L28.0 15.3 L29.0 13.7 L30.0 12.0 L31.0 10.3 L32.0 8.8 L33.0 7.4 L34.0 6.4 L35.0 5.7 L36.0 5.5 L37.0 5.7 L38.0 6.4 L39.0 7.4 L40.0 8.7 L41.0 10.3 L42.0 12.0 L43.0 13.7 L44.0 15.2 L45.0 16.6 L46.0 17.6 L47.0 18.3 L48.0 18.5 L49.0 18.3 L50.0 17.6 L51.0 16.6 L52.0 15.2 L53.0 13.7 L54.0 12.0 L55.0 10.3 L56.0 8.8 L57.0 7.4 L58.0 6.4 L59.0 5.7 L60.0 5.5 L61.0 5.7 L62.0 6.4 L63.0 7.4 L64.0 8.8 L65.0 10.3 L66.0 12.0 L67.0 13.7 L68.0 15.2 L69.0 16.6 L70.0 17.6 L71.0 18.3 L72.0 18.5 L73.0 18.3 L74.0 17.6 L75.0 16.6 L76.0 15.2 L77.0 13.7 L78.0 12.0 L79.0 10.3 L80.0 8.8 L81.0 7.4 L82.0 6.4 L83.0 5.7 L84.0 5.5 L85.0 5.7 L86.0 6.4 L87.0 7.4 L88.0 8.7 L89.0 10.3 L90.0 12.0 L91.0 13.7 L92.0 15.3 L93.0 16.6 L94.0 17.6 L95.0 18.3 L96.0 18.5 L97.0 18.3 L98.0 17.6 L99.0 16.6 L100.0 15.3 L101.0 13.7 L102.0 12.0 L103.0 10.3 L104.0 8.8 L105.0 7.4 L106.0 6.4 L107.0 5.7 L108.0 5.5 L109.0 5.7 L110.0 6.4 L111.0 7.4 L112.0 8.7 L113.0 10.3 L114.0 12.0 L115.0 13.7 L116.0 15.2 L117.0 16.6 L118.0 17.6 L119.0 18.3 L120.0 18.5' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform=''/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 12.0 L25.0 10.3 L26.0 8.8 L27.0 7.4 L28.0 6.4 L29.0 5.7 L30.0 5.5 L31.0 5.7 L32.0 6.4 L33.0 7.4 L34.0 8.8 L35.0 10.3 L36.0 12.0 L37.0 13.7 L38.0 15.2 L39.0 16.6 L40.0 17.6 L41.0 18.3 L42.0 18.5 L43.0 18.3 L44.0 17.6 L45.0 16.6 L46.0 15.2 L47.0 13.7 L48.0 12.0 L49.0 10.3 L50.0 8.8 L51.0 7.4 L52.0 6.4 L53.0 5.7 L54.0 5.5 L55.0 5.7 L56.0 6.4 L57.0 7.4 L58.0 8.8 L59.0 10.3 L60.0 12.0 L61.0 13.7 L62.0 15.2 L63.0 16.6 L64.0 17.6 L65.0 18.3 L66.0 18.5 L67.0 18.3 L68.0 17.6 L69.0 16.6 L70.0 15.3 L71.0 13.7 L72.0 12.0 L73.0 10.3 L74.0 8.8 L75.0 7.4 L76.0 6.4 L77.0 5.7 L78.0 5.5 L79.0 5.7 L80.0 6.4 L81.0 7.4 L82.0 8.8 L83.0 10.3 L84.0 12.0 L85.0 13.7 L86.0 15.2 L87.0 16.6 L88.0 17.6 L89.0 18.3 L90.0 18.5 L91.0 18.3 L92.0 17.6 L93.0 16.6 L94.0 15.3 L95.0 13.7 L96.0 12.0 L97.0 10.3 L98.0 8.8 L99.0 7.4 L100.0 6.4 L101.0 5.7 L102.0 5.5 L103.0 5.7 L104.0 6.4 L105.0 7.4 L106.0 8.7 L107.0 10.3 L108.0 12.0 L109.0 13.7 L110.0 15.2 L111.0 16.6 L112.0 17.6 L113.0 18.3 L114.0 18.5 L115.0 18.3 L116.0 17.6 L117.0 16.6 L118.0 15.3 L119.0 13.7 L120.0 12.0' transform='rotate(270 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform=''/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(90 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(180 72.0 72.0)'/%3E%3Cpath d='M24.0 5.5 L25.0 5.7 L26.0 6.4 L27.0 7.4 L28.0 8.7 L29.0 10.3 L30.0 12.0 L31.0 13.7 L32.0 15.2 L33.0 16.6 L34.0 17.6 L35.0 18.3 L36.0 18.5 L37.0 18.3 L38.0 17.6 L39.0 16.6 L40.0 15.2 L41.0 13.7 L42.0 12.0 L43.0 10.3 L44.0 8.8 L45.0 7.4 L46.0 6.4 L47.0 5.7 L48.0 5.5 L49.0 5.7 L50.0 6.4 L51.0 7.4 L52.0 8.8 L53.0 10.3 L54.0 12.0 L55.0 13.7 L56.0 15.2 L57.0 16.6 L58.0 17.6 L59.0 18.3 L60.0 18.5 L61.0 18.3 L62.0 17.6 L63.0 16.6 L64.0 15.2 L65.0 13.7 L66.0 12.0 L67.0 10.3 L68.0 8.8 L69.0 7.4 L70.0 6.4 L71.0 5.7 L72.0 5.5 L73.0 5.7 L74.0 6.4 L75.0 7.4 L76.0 8.8 L77.0 10.3 L78.0 12.0 L79.0 13.7 L80.0 15.2 L81.0 16.6 L82.0 17.6 L83.0 18.3 L84.0 18.5 L85.0 18.3 L86.0 17.6 L87.0 16.6 L88.0 15.3 L89.0 13.7 L90.0 12.0 L91.0 10.3 L92.0 8.8 L93.0 7.4 L94.0 6.4 L95.0 5.7 L96.0 5.5 L97.0 5.7 L98.0 6.4 L99.0 7.4 L100.0 8.7 L101.0 10.3 L102.0 12.0 L103.0 13.7 L104.0 15.3 L105.0 16.6 L106.0 17.6 L107.0 18.3 L108.0 18.5 L109.0 18.3 L110.0 17.6 L111.0 16.6 L112.0 15.3 L113.0 13.7 L114.0 12.0 L115.0 10.3 L116.0 8.8 L117.0 7.4 L118.0 6.4 L119.0 5.7 L120.0 5.5' transform='rotate(270 72.0 72.0)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(30 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(90 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(120 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='3.6' transform='rotate(150 12 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(0 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(30 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(60 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(90 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(120 132 12)'/%3E%3Cellipse cx='132' cy='12' rx='9' ry='3.6' transform='rotate(150 132 12)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(0 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(30 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(60 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(90 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(120 12 132)'/%3E%3Cellipse cx='12' cy='132' rx='9' ry='3.6' transform='rotate(150 12 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(0 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(30 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(60 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(90 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(120 132 132)'/%3E%3Cellipse cx='132' cy='132' rx='9' ry='3.6' transform='rotate(150 132 132)'/%3E%3Cpath d='M1 1H143V143H1ZM23 23H121V121H23Z' stroke-width='.9'/%3E%3C/g%3E%3C/svg%3E") 24 / 20px round; }
+    .sertifika { position:relative; text-align:center; }
+    .sertifika::before { content:""; position:absolute; left:50%; top:96px; width:310px; height:min(310px, calc(100% - 96px)); transform:translateX(-50%); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%238A8377' stroke-width='.5' opacity='.26'%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(0.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(7.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(15.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(22.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(30.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(37.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(45.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(52.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(60.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(67.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(75.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(82.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(90.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(97.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(105.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(112.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(120.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(127.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(135.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(142.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(150.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(157.5 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(165.0 150 150)'/%3E%3Cellipse cx='150' cy='150' rx='146' ry='52' transform='rotate(172.5 150 150)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; pointer-events:none; }
+    .sertifika > * { position:relative; }
+    .sertifika .baslik { font-family:var(--serif); font-weight:600; font-size:38px; line-height:1; text-align:center; margin:0; }
+    .sertifika .altbas { font-size:13.5px; line-height:1.4; color:#6E6A64; margin:9px 0 26px; }
+    .sertifika .satir { color:#1B1A19; font-family:var(--serif); font-size:22px; line-height:1.45; font-weight:500; }
+    .sertifika .ad { font-family:var(--serif); font-weight:600; font-style:italic; font-size:36px; line-height:1.1; padding:5px 4px 7px; margin:2px auto 9px; max-width:270px; border-bottom:1px solid #A9A398; overflow-wrap:anywhere; text-wrap:balance; }
+    .satir.ilk { margin-top:16px; } .satir b { font-weight:600; font-style:italic; }
+    .sertifika .gun { color:#1B1A19; font-family:var(--serif); font-style:italic; font-weight:500; font-size:22px; line-height:1.45; font-variant-numeric:lining-nums; } .satir { font-variant-numeric:lining-nums; }
+    .imza { display:grid; grid-template-columns:1fr 102px 1fr; gap:5px; align-items:end; margin-top:22px; }
+    .imza > div:not(.muhur) { font-size:13px; line-height:1.35; color:#6E6A64; padding-bottom:12px; }
+    .imza strong { display:block; min-height:24px; font-weight:600; color:#1B1A19; padding-bottom:5px; margin-bottom:5px; border-bottom:1px solid #A9A398; font-size:12px; line-height:19px; letter-spacing:-.02em; white-space:nowrap; }
+    .imza .muhur { width:102px; height:102px; margin:0; }
+    .sertifika [style*="--i"] { opacity:0; }
+    .yaz [style*="--i"] { animation:yaz .8s calc(.55s + var(--i)*.3s) ease-out both; }
+    @keyframes yaz { from{opacity:0; transform:translateY(7px); filter:blur(3px)} to{opacity:1; transform:none; filter:none} }
+    @media (max-width:360px) { .sertifika .baslik{font-size:33px} .sertifika .ad{font-size:31px} .sertifika .satir{font-size:20px} .imza{grid-template-columns:1fr 70px 1fr} .imza .muhur{width:70px;height:70px} .imza > div:not(.muhur){font-size:11.5px} .imza strong{font-size:10px} .sertifika::before{width:230px} }
+    @media (prefers-reduced-motion:reduce) { .yaz [style*="--i"]{animation-duration:.01s; animation-delay:0s} }
+    .kart-btn:not(:empty) { width:100%; max-width:480px; } .kart-btn .btn { margin-top:16px; background:var(--kagit); color:var(--ink); border-color:var(--kagit); } .kart-btn .btn:hover { background:#E9E5DC; }
     /* ── Kutu Kapağı Efekti ── */
     :root { --logo-w: min(56vw, 620px); }
 
@@ -398,67 +159,46 @@
     .ss-door-left  .ss-door-caption { right: 8%; }
     .ss-door-right .ss-door-caption { left: 8%; }
 
-    @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:translateY(0); } }
-    @keyframes spin     { to { transform: rotate(360deg); } }
 
-    @media (max-width: 480px) {
-      .card-inner { padding: 2rem 1.5rem 2.5rem; }
-      .result-name { font-size: 1.6rem; }
-      .ss-door-caption { font-size: 0.55rem; bottom: 7%; }
-    }
+    .ss-door-caption { font-family:var(--serif) !important; font-style:italic; font-size:21px !important; font-weight:500 !important; letter-spacing:0 !important; text-transform:none !important; }
+    @media (max-width:350px){ .kagit-ic{padding:24px 6px 18px} }
+    @media (prefers-reduced-motion:reduce){ .ss-door,.mektup-govde{transition-duration:.01s} .muhur svg{animation-duration:.01s} .muhur::after{animation:none} }
   </style>
 </head>
 <body>
   <!-- Kutu kapağı: tüm ekranı kaplar, sorgu sırasında kapanır, sonuç hazır olunca açılır -->
   <div class="ss-box" id="ss-box">
     <div class="ss-door ss-door-left">
-      <div class="ss-door-caption">BİR ÖMÜR</div>
+      <div class="ss-door-caption">Bir ömür</div>
     </div>
     <div class="ss-door ss-door-right">
-      <div class="ss-door-caption">TEK SÖZ</div>
+      <div class="ss-door-caption">tek söz</div>
     </div>
   </div>
 
   <div class="page">
-    <div class="brand">
-      <span class="brand-name">Stella Sola</span>
-      <div class="brand-line"></div>
-      <span class="brand-sub">Sertifika Doğrulama Sistemi</span>
-    </div>
+    <div class="brand">STELLA SOLA</div>
 
-    <div class="card">
-      <div class="card-inner">
-        <span class="card-eyebrow">Resmi Doğrulama</span>
-        <div class="card-title">Sertifikanızı Doğrulayın</div>
-        <span class="card-desc">Size verilen sertifika kodunu girerek geçerliliğini teyit edin</span>
-
-        <span class="field-label">Sertifika ID</span>
-        <input type="text" id="ss-certId" class="field-input" placeholder="Sertifika ID'nizi girin" autocomplete="off" spellcheck="false" />
-
-        <button type="button" id="ss-btn" class="btn">
-          <span class="btn-inner">
-            <span class="spinner"></span>
-            <span class="btn-text">Sorgula</span>
-          </span>
-        </button>
-
-        <div id="ss-result"></div>
+    <main class="kagit"><div class="kagit-ic">
+      <div class="sorgu">
+        <h1 class="card-title">Sertifikanı doğrula</h1>
+        <p class="card-desc">Aşk Sözleşmesi'nin üzerindeki sertifika numarasını yaz.</p>
+        <label class="field-label" for="ss-certId">Sertifika numarası</label>
+        <input type="text" id="ss-certId" class="field-input" placeholder="SS-0000-XXXX" autocomplete="off" spellcheck="false" />
+        <button type="button" id="ss-btn" class="btn">Doğrula</button>
       </div>
-    </div>
+      <div id="ss-result" aria-live="polite"></div>
+    </div></main>
+    <div class="mektup-alani" id="ss-mektup"></div>
+    <div class="kart-btn" id="ss-kart"></div>
 
-    <button type="button" class="note-trigger" id="ss-note-open">
-      <span class="note-trigger-badge">Yeni</span>
-      <span class="note-trigger-icon">💌</span>
-      <span class="note-trigger-text">Sevdiğinize Bir Mektup Bırakın</span>
-    </button>
-
-    <div class="footer">© 2026 Stella Sola · Tüm Hakları Saklıdır</div>
+    <button type="button" class="davet note-trigger" id="ss-note-open"><svg class="mini" viewBox="0 0 64 46" aria-hidden="true"><rect x="1" y="1" width="62" height="44" rx="2" fill="#F4EDE0"/><path d="M1 45 25 22M63 45 39 22" stroke="#CDBFA8" fill="none"/><path d="M1 2 32 28 63 2" fill="#FDFBF7" stroke="#CDBFA8"/><circle cx="32" cy="26" r="7.5" fill="#A32D2D" stroke="#F4EDE0" stroke-width="1.2"/></svg><span class="dv"><b>Sevdiğine bir mektup bırak</b><span>Sertifikasını açtığında onu mühürlü bir zarf karşılasın.</span></span></button>
+    <div class="footer">© Stella Sola</div>
   </div>
 
   <div class="note-modal" id="ss-note-modal">
     <div class="note-modal-card">
-      <button type="button" class="note-close" id="ss-note-close">✕</button>
+      <button type="button" class="note-close" id="ss-note-close" aria-label="Kapat">✕</button>
 
       <div class="note-progress">
         <span class="active" data-step="1"></span>
@@ -467,10 +207,10 @@
       </div>
 
       <div class="note-step active" data-step="1">
-        <div class="note-step-title">Sertifika ID'nizi girin</div>
+        <div class="note-step-title">Sertifika numaranı yaz</div>
         <div class="note-field">
-          <span class="field-label">Sertifika ID</span>
-          <input type="text" id="ss-note-certId" class="field-input" placeholder="Sertifika ID" autocomplete="off" spellcheck="false" />
+          <label class="field-label" for="ss-note-certId">Sertifika numarası</label>
+          <input type="text" id="ss-note-certId" class="field-input" placeholder="SS-0000-XXXX" autocomplete="off" spellcheck="false" />
         </div>
         <div class="note-nav">
           <button type="button" class="btn" id="ss-note-next1">İleri</button>
@@ -478,9 +218,9 @@
       </div>
 
       <div class="note-step" data-step="2">
-        <div class="note-step-title">Ne yazmak istersiniz?</div>
+        <div class="note-step-title">Ona ne söylemek istersin?</div>
         <div class="note-field">
-          <textarea id="ss-note-text" class="note-textarea" placeholder="Ona söylemek istediklerinizi buraya yazın…"></textarea>
+          <textarea id="ss-note-text" class="note-textarea" placeholder="Mektubunu buraya yaz…"></textarea>
         </div>
         <div class="note-nav">
           <button type="button" class="btn ghost" id="ss-note-back2">Geri</button>
@@ -489,13 +229,13 @@
       </div>
 
       <div class="note-step" data-step="3">
-        <div class="note-step-title">Kilitlemek ister misiniz?</div>
-        <p class="note-hint">Kilitlerseniz mektup yalnızca seçtiğiniz tarih ve saatte görünür. Kilitlemezseniz sertifika doğrulanır doğrulanmaz hemen görünür.</p>
+        <div class="note-step-title">Ne zaman açılsın?</div>
+        <p class="note-hint">İstersen bir tarih seç, mektup o güne kadar kilitli kalsın. Seçmezsen sertifikayı doğruladığında hemen okuyabilir.</p>
 
         <div class="note-nav" id="ss-note-lock-choice">
-          <button type="button" class="btn ghost" id="ss-note-back-to-2">‹ Geri</button>
-          <button type="button" class="btn ghost" id="ss-note-lock-no">Hayır, hemen görünsün</button>
-          <button type="button" class="btn" id="ss-note-lock-yes">Evet, tarih seçeyim</button>
+          <button type="button" class="btn ghost" id="ss-note-back-to-2">Geri</button>
+          <button type="button" class="btn ghost" id="ss-note-lock-no">Hemen açılsın</button>
+          <button type="button" class="btn" id="ss-note-lock-yes">Tarih seç</button>
         </div>
 
         <div id="ss-note-lock-fields" style="display:none;">
@@ -521,19 +261,24 @@
 
   <div class="card-modal" id="ss-card-modal">
     <div class="card-modal-inner">
-      <button type="button" class="note-close" id="ss-card-close">✕</button>
+      <button type="button" class="note-close" id="ss-card-close" aria-label="Kapat">✕</button>
       <img id="ss-card-preview" alt="Stella Sola paylaşılabilir kart" />
       <div class="note-nav">
         <button type="button" class="btn ghost" id="ss-card-download">İndir</button>
         <button type="button" class="btn" id="ss-card-share">Paylaş</button>
       </div>
-      <p class="tag-hint">Bizi etiketleyin <strong>@stellasola</strong>, hikâyenizde yer verelim.</p>
+      <p class="tag-hint">Hikâyende bizi etiketle: <strong>@stellasola</strong></p>
     </div>
   </div>
 
   <script>
   (function() {
     var API = 'https://script.google.com/macros/s/AKfycbzFeYbHlCLl57kx9bx6tzdhdb_nVJg1gp8EGr1JcoZ8sG_ZDr5XJQ0RTX44srV4Zpy_DA/exec';
+
+    var MUHUR = '<svg viewBox="0 0 132 132" aria-hidden="true"><defs><radialGradient id="g1" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#C24A45"/><stop offset=".5" stop-color="#A32D2D"/><stop offset="1" stop-color="#741B1D"/></radialGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E191B"/><stop offset="1" stop-color="#C9534D"/></linearGradient></defs><path fill="url(#g1)" d="M67 5c13-2 21 5 32 11 12 6 20 13 23 26 3 12 7 21 4 34-3 12-9 19-18 28-9 10-17 19-31 21-13 2-22 0-34-5-13-5-22-10-29-22C7 87 4 78 6 65c1-13 4-22 12-32C26 22 33 17 45 11 53 7 59 6 67 5z"/><circle cx="66" cy="66" r="43" fill="#982829" stroke="url(#g2)" stroke-width="3"/><circle cx="66" cy="66" r="37" fill="none" stroke="#B9433F" stroke-width=".8"/><text x="66" y="66" text-anchor="middle" dominant-baseline="central" fill="#F3D9CF">@@</text></svg>';
+    var ZARF = '<div class="arka"></div><svg class="cep" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M0 4 150 122 300 4V197a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z" fill="#EDE4D3"/><path d="M1 199 128 104M299 199 172 104" stroke="#D0C2A9" fill="none"/></svg><div class="kapak"><svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0H300L156 120Q150 125 144 120Z" fill="#F7F0E3"/></svg></div>';
+    function esc(t) { return String(t).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+    function harf(t) { return esc(String(t).trim().charAt(0).toLocaleUpperCase('tr-TR')); }
 
     /* ── Ana Sorgu ── */
     function ssSorgu() {
@@ -545,7 +290,7 @@
       var query = input.value.trim();
 
       if (!query) {
-        out.innerHTML = '<div class="result-box result-error"><p>Lütfen bir Sertifika ID girin.</p></div>';
+        out.innerHTML = '<div class="result-box result-error"><p>Sertifika numaranı yaz.</p></div>';
         return;
       }
 
@@ -557,11 +302,24 @@
 
       var animDone   = false;
       var dataReady  = false;
-      var pendingHtml = '';
+      var pendingHtml = '', pendingLetter = '', pendingKart = '', bulundu = false;
 
       function reveal() {
         if (!(animDone && dataReady)) return;
         out.innerHTML = pendingHtml;
+        document.getElementById('ss-mektup').innerHTML = pendingLetter;
+        document.getElementById('ss-kart').innerHTML = pendingKart;
+        document.body.classList.toggle('dogrulandi', bulundu);
+        if (bulundu) window.scrollTo(0, 0);
+        var ac = document.getElementById('ss-mektup-ac');
+        if (ac) ac.addEventListener('click', function(){ 
+          var m = ac.closest('.mektup'); m.classList.add('acik'); m.querySelector('.bilgi').textContent = 'Yalnızca senin için yazıldı.';
+          setTimeout(function(){ m.scrollIntoView({ behavior:'smooth', block:'start' }); }, 700);
+        });
+        var nb = document.getElementById('ss-note-open');
+        nb.classList.toggle('sade', bulundu && !!pendingLetter);
+        nb.querySelector('b').textContent = bulundu && pendingLetter ? 'Mektubu değiştir' : 'Sevdiğine bir mektup bırak';
+        if (bulundu) document.getElementById('ss-note-certId').value = query;
         box.classList.remove('closed'); // kapak açılıyor, sonucu gösteriyor
         btn.disabled = false;
 
@@ -605,15 +363,20 @@
               var urun  = match['Ürün']  || match['ürün']  || match['Urun'] || '';
               var tarih = match['Tarih'] || match['tarih'] || '';
               var satinAlmaRaw = match['SatınAlmaTarihi'] || match['Satın Alma Tarihi'] || match['SatinAlmaTarihi'] || match['satinAlmaTarihi'] || '';
-              var gunSayaci = null;
+              var gunSayaci = null, birlikte = null;
+              var sahipsiz = !isim || String(isim).trim().toLocaleLowerCase('tr-TR') === 'kimse';
+              if (sahipsiz) { isim = ''; tarih = ''; displayName = erkekAdi; }
 
               if (tarih) {
                 try {
                   var d = tarih.indexOf('T') > -1
                     ? new Date(tarih)
                     : new Date(tarih.split('.').reverse().join('-'));
-                  if (!isNaN(d.getTime()))
+                  if (!isNaN(d.getTime())) {
+                    var n = new Date();
+                    birlikte = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
                     tarih = d.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'});
+                  }
                 } catch(e) {}
               }
 
@@ -630,10 +393,6 @@
                   }
                 } catch(e) {}
               }
-
-              var counterHtml = (gunSayaci !== null)
-                ? '<div class="day-counter"><span class="day-counter-num">' + gunSayaci + '</span><span class="day-counter-label">Gündür Stella Sola İle Berabersiniz</span></div>'
-                : '';
 
               /* ── Mektup: kilitli mi, açık mı? ── */
               var mektup    = match['Mektup'] || match['mektup'] || '';
@@ -658,57 +417,48 @@
                   var kalanStr = farkGun > 0 ? (farkGun + ' gün ' + farkSaat + ' saat') : (farkSaat + ' saat');
                   var hedefStr = hedef.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'})
                                + ' · ' + hedef.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
-                  letterHtml =
-                    '<div class="letter-locked">'
-                    + '<p class="letter-locked-text">💌 Size özel bir mektup var — <strong>' + hedefStr + '</strong> tarihinde açılacak (' + kalanStr + ' kaldı).</p>'
-                    + '</div>';
+                  letterHtml = '<section class="mektup kilitli"><h2>Sana mühürlü bir mektup var</h2>'
+                    + '<p class="kalan">' + kalanStr + ' kaldı</p><p class="bilgi">' + hedefStr + ' tarihinde açılacak.</p>'
+                    + '<div class="sahne"><div class="zarf">' + ZARF + '<div class="muhur">' + MUHUR.replace('@@', '♥') + '</div></div></div></section>';
                 } else {
-                  letterHtml =
-                    '<div class="letter-unlocked">'
-                    + '<span class="letter-unlocked-eyebrow">Size Bırakılan Mektup</span>'
-                    + '<p class="letter-unlocked-text">' + String(mektup).replace(/</g,'&lt;') + '</p>'
-                    + '</div>';
+                  letterHtml = '<section class="mektup"><h2>Sana bir mektup var</h2><p class="bilgi">Açmak için mühre dokun.</p>'
+                    + '<div class="sahne"><div class="mektup-govde"><div><p class="mektup-metin">' + esc(mektup) + '</p></div></div>'
+                    + '<div class="zarf">' + ZARF + '<div class="muhur">' + MUHUR.replace('@@', '♥') + '</div>'
+                    + '<button type="button" class="zarf-dokun" id="ss-mektup-ac" aria-label="Mektubu aç"></button></div></div></section>';
                 }
               }
 
+              bulundu = true;
+              pendingLetter = letterHtml;
+              var kisi = erkekAdi && isim;
+              pendingKart = kisi ? '<button type="button" class="btn" id="ss-card-btn">Paylaşım kartı oluştur</button>' : '';
+              var mz = kisi ? harf(erkekAdi) + '\u2009&amp;\u2009' + harf(isim) : harf(displayName);
               pendingHtml =
-                '<div class="result-box result-success">'
-                + '<div class="result-verified">'
-                +   '<svg class="verified-icon" viewBox="0 0 28 28" fill="none">'
-                +     '<circle cx="14" cy="14" r="13" fill="#0e0e0e"/>'
-                +     '<path d="M7 14.5l4.5 4.5 9.5-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                +   '</svg>'
-                +   '<span class="verified-text">Sertifika Doğrulandı</span>'
-                + '</div>'
-                + '<span class="result-name">' + displayName + '</span>'
-                + (urun ? '<span class="result-urun">' + urun + '</span>' : '')
-                + counterHtml
-                + '<div class="result-divider"></div>'
-                + '<span class="result-meta">İlişkinin Başlangıç Tarihi: ' + (tarih || '—') + '</span>'
-                + '<div class="result-id"><div class="result-id-dot"></div>Stella Sola Onaylı &nbsp;·&nbsp; ' + query + '</div>'
-                + letterHtml
-                + '<div class="result-note">'
-                +   '<div class="result-note-line"></div>'
-                +   '<p class="result-note-text">✨ Işıltınız bize ilham veriyor <strong>' + isim + '</strong>! Bu güzel birlikteliğin bir parçası olduğumuz için mutluyuz; bağınızın sonsuza dek sürmesi dileğiyle. 🤍</p>'
-                +   '<div class="result-note-line bottom"></div>'
-                + '</div>'
-                + '<div class="share-teaser" id="ss-share-box">'
-                +   '<span class="share-teaser-text">📸 <strong>Sevdiklerinize göstermek ister misiniz?</strong><br>Bu güzel anı Instagram\'da paylaşarak sevdiklerinizi de bu değerli hediyeden haberdar edebilirsiniz.</span>'
-                +   '<button class="share-dismiss-btn" id="ss-card-btn" style="margin-right:8px;">Paylaşılabilir Kart Oluştur</button>'
-                +   '<button class="share-dismiss-btn" onclick="ssKapat()" style="background:transparent;color:var(--gray);">Vazgeç</button>'
-                + '</div>'
+                '<div class="sertifika yaz">'
+                + '<h1 class="baslik">Aşk Sözleşmesi</h1><p class="altbas">Stella Sola onaylı' + (urun ? ', ' + esc(urun) : '') + '</p>'
+                + (kisi
+                  ? '<p class="satir" style="--i:0">Ben,</p><div class="ad" style="--i:1">' + esc(erkekAdi) + '</div>'
+                    + '<p class="satir" style="--i:2">bir ömür sürecek sözümü</p><p class="satir" style="--i:3">yalnızca bir kişiye veriyorum:</p>'
+                    + '<div class="ad" style="--i:4">' + esc(isim) + '</div>'
+                  : '<div class="ad" style="--i:1">' + esc(displayName) + '</div>'
+                    + '<p class="satir" style="--i:2">bir ömür sürecek sözünü</p><p class="satir" style="--i:3">yalnızca bir kişiye verdi.</p>')
+                + (tarih ? '<p class="satir ilk" style="--i:6">Hikâyemizin ilk günü:<br><b>' + esc(tarih) + '</b></p>' : '')
+                + (birlikte > 0 ? '<p class="gun" style="--i:7">' + birlikte.toLocaleString('tr-TR') + ' gündür birlikte</p>' : '')
+                + '<div class="imza"><div style="--i:8"><strong>Doğrulandı</strong>Durum</div>'
+                +   '<div class="muhur">' + MUHUR.replace('@@', mz) + '</div>'
+                +   '<div style="--i:8"><strong>' + esc(query) + '</strong>Sertifika no</div></div>'
                 + '</div>';
 
               window.ssLastCert = { isim: isim, erkekAdi: erkekAdi, displayName: displayName, urun: urun, gun: gunSayaci, id: query, tarih: tarih };
 
             } else {
-              pendingHtml = '<div class="result-box result-error"><p>"' + query + '" koduna sahip sertifika bulunamadı. Lütfen kodu kontrol edip tekrar deneyin.</p></div>';
+              pendingHtml = '<div class="result-box result-error"><p>' + esc(query) + ' numaralı bir sertifika bulamadık. Numarayı kontrol edip tekrar dene.</p></div>';
             }
           } catch(e) {
             pendingHtml = '<div class="result-box result-error"><p>Hata: ' + e.message + '</p></div>';
           }
         } else {
-          pendingHtml = '<div class="result-box result-error"><p>Sunucuya ulaşılamadı. Lütfen tekrar deneyin.</p></div>';
+          pendingHtml = '<div class="result-box result-error"><p>Bağlantı kurulamadı, tekrar dene.</p></div>';
         }
 
         dataReady = true;
@@ -716,15 +466,6 @@
       };
       xhr.send();
     }
-
-    window.ssKapat = function() {
-      var box = document.getElementById('ss-share-box');
-      if (box) {
-        box.style.transition = 'opacity 0.4s';
-        box.style.opacity = '0';
-        setTimeout(function() { box.style.display = 'none'; }, 400);
-      }
-    };
 
     /* ── Mektup Bırakma: adım adım pencere ── */
     var ssNoteLocked = false;
@@ -753,7 +494,7 @@
       document.getElementById('ss-note-final-nav').style.display = 'flex';
     }
 
-    function ssNoteOpen()  { document.getElementById('ss-note-modal').classList.add('active'); ssNoteGoStep(1); }
+    function ssNoteOpen()  { document.getElementById('ss-note-modal').classList.add('active'); ssNoteGoStep(document.body.classList.contains('dogrulandi') ? 2 : 1); }
     function ssNoteClose() { document.getElementById('ss-note-modal').classList.remove('active'); }
 
     function ssNotKaydet() {
@@ -771,12 +512,12 @@
 
       if (!id || !mektup) {
         status.className = 'note-status err';
-        status.textContent = 'Lütfen tüm alanları doldurun.';
+        status.textContent = 'Sertifika numaranı ve mektubunu yaz.';
         return;
       }
       if (ssNoteLocked && !tarih) {
         status.className = 'note-status err';
-        status.textContent = 'Lütfen bir tarih seçin, ya da bir önceki adımda "Hayır" seçin.';
+        status.textContent = 'Bir tarih seç ya da geri dönüp "Hemen açılsın"a bas.';
         return;
       }
 
@@ -798,7 +539,7 @@
 
         if (xhr.status === 200 && resp && resp.success) {
           status.className = 'note-status ok';
-          status.textContent = 'Mektubunuz kaydedildi.';
+          status.textContent = 'Mektubun kaydedildi.';
           setTimeout(function() {
             ssNoteClose();
             idInput.value = ''; textInput.value = ''; dateInput.value = ''; timeInput.value = '';
@@ -806,7 +547,7 @@
           }, 1400);
         } else {
           status.className = 'note-status err';
-          status.textContent = (resp && resp.error) ? resp.error : 'Kaydedilemedi. Lütfen tekrar deneyin.';
+          status.textContent = (resp && resp.error) ? resp.error : 'Kaydedilemedi, tekrar dene.';
         }
       };
       xhr.send(
@@ -1068,12 +809,12 @@
         ['ss-note-save',  ssNotKaydet],
         ['ss-note-next1', function(){
           var idVal = document.getElementById('ss-note-certId').value.trim();
-          if (!idVal) { alert('Lütfen sertifika ID girin.'); return; }
+          if (!idVal) { alert('Sertifika numaranı yaz.'); return; }
           ssNoteGoStep(2);
         }],
         ['ss-note-back2', function(){ ssNoteGoStep(1); }],
         ['ss-note-next2', function(){
-          if (!document.getElementById('ss-note-text').value.trim()) { alert('Lütfen mektubu yazın.'); return; }
+          if (!document.getElementById('ss-note-text').value.trim()) { alert('Önce mektubunu yaz.'); return; }
           ssNoteGoStep(3);
         }],
         ['ss-note-back-to-2', function(){ ssNoteGoStep(2); }],
